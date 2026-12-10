@@ -150,6 +150,8 @@
     <string name="m_airplane">လေယာဉ်ပျံမုဒ်</string>
     <string name="m_apply">အသုံးပြုရန်</string>
     <string name="m_battery">ဘက်ထရီ</string>
+    <string name="m_battery_time">ဘက်ထရီကြာချိန် (မိနစ်)</string>
+    <string name="m_battery_time_sub">ဘက်ထရီ အားပြည့်ရန်/ကျန်နေချိန်အဖြစ် ဧည့်သည်ထံ တိုင်ကြားထားသည်။ 0 = ပုံသေ။</string>
     <string name="m_call">အတု အဝင်ခေါ်ဆိုမှု</string>
     <string name="m_call_ring">ခေါ်ရန်</string>
     <string name="m_charging">အားသွင်းနေသည်</string>
@@ -595,6 +597,4 @@
     <string name="vs_nav_compact_sub">ခလုတ်များ သေးငယ်ပြီး စခရင်အတွက် နေရာပိုရပါသည်။</string>
     <string name="nav_dpad">ထရက်ဘောလ်</string>
     <string name="m_reset_menu_pos">မီနူးခလုတ်ကို ပြန်လည်သတ်မှတ်ရန်</string>
-    <string name="m_battery_time">ဘက်ထရီကြာချိန် (မိနစ်)</string>
-    <string name="m_battery_time_sub">ဘက်ထရီ အားပြည့်ရန်/ကျန်နေချိန်အဖြစ် ဧည့်သည်ထံ တိုင်ကြားထားသည်။ 0 = ပုံသေ။</string>
 </resources>

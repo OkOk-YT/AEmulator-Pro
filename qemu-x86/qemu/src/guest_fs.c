@@ -79,23 +79,35 @@ static int ours(const char *p)
     return 0;
 }
 
-void guest_fs_fake(const char *path, struct statfs *st)
+void guest_fs_fake(const char *gpath, struct statfs *st)
 {
      
  
  
  
-    if (guest_selinux_statfs(path, st)) {
+    if (guest_selinux_statfs(gpath, st)) {
         return;
     }
-    if (!st || !ours(path)) {
+    if (!st || !ours(gpath)) {
         return;
+    }
+    uint64_t free_blocks = FS_FREE;
+    const char *host = path(gpath);
+    if (host) {
+        struct statfs real;
+        if (statfs(host, &real) == 0) {
+            uint64_t frsize = real.f_frsize ? (uint64_t)real.f_frsize : (uint64_t)real.f_bsize;
+            uint64_t free_bytes = (uint64_t)real.f_bavail * frsize;
+            uint64_t cap = (uint64_t)FS_BLOCKS * FS_BSIZE;
+            if (free_bytes > cap) free_bytes = cap;
+            free_blocks = free_bytes / FS_BSIZE;
+        }
     }
     st->f_bsize = FS_BSIZE;
     st->f_frsize = FS_BSIZE;
     st->f_blocks = FS_BLOCKS;
-    st->f_bfree = FS_FREE;
-    st->f_bavail = FS_FREE;
+    st->f_bfree = free_blocks;
+    st->f_bavail = free_blocks;
     st->f_files = FS_FILES;
     st->f_ffree = FS_FFREE;
 }

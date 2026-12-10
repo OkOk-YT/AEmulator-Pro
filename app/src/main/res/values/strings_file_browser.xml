@@ -18,6 +18,10 @@
     <string name="fb_sort_size">Size</string>
     <string name="fb_hidden">Hidden</string>
 
+    <string name="fb_search">Search</string>
+    <string name="fb_search_hint">Search files</string>
+    <string name="fb_search_empty">No matching files</string>
+
     <string name="fb_selected">%1$d selected</string>
     <string name="fb_clear">Clear</string>
     <string name="fb_import">Import</string>

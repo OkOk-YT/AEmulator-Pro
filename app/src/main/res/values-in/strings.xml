@@ -150,6 +150,8 @@
     <string name="m_airplane">Mode pesawat</string>
     <string name="m_apply">Menerapkan</string>
     <string name="m_battery">Baterai</string>
+    <string name="m_battery_time">Waktu baterai (menit)</string>
+    <string name="m_battery_time_sub">Dilaporkan kepada tamu sebagai waktu baterai penuh / tersisa. 0 = bawaan.</string>
     <string name="m_call">Panggilan masuk palsu</string>
     <string name="m_call_ring">Cincin</string>
     <string name="m_charging">Mengisi daya</string>
@@ -569,6 +571,4 @@
     <string name="help_text">• Android 2.3 dan 4.0–4.4: dukungan utama; 5.x–6.x: eksperimental.\n• Hanya firmware ARM 32-bit (armeabi / armeabi-v7a).\n\nFormat:\n• ZIP recovery CWM/TWRP (MIUI, CyanogenMod, port, sebagian besar ROM kustom);\n• Samsung: Odin .tar / .tar.md5 atau ZIP berisi AP_*.tar.md5;\n• factory image Google (.tgz / .zip);\n• system.img (ext4, sparse), cadangan TWRP system.ext4.win;\n• OTA dengan system.new.dat(.br) + system.transfer.list.\n\nPaling baik jika arsip berisi boot.img: urutan mulai layanan diambil darinya.</string>
     <string name="as_site">Situs web</string>
     <string name="as_channel">Kanal Telegram</string>
-    <string name="m_battery_time">Waktu baterai (menit)</string>
-    <string name="m_battery_time_sub">Dilaporkan kepada tamu sebagai waktu baterai penuh / tersisa. 0 = bawaan.</string>
 </resources>

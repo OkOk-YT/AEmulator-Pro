@@ -150,6 +150,8 @@
     <string name="m_airplane">Flygplansläge</string>
     <string name="m_apply">Använd</string>
     <string name="m_battery">Batteri</string>
+    <string name="m_battery_time">Batteritid (minuter)</string>
+    <string name="m_battery_time_sub">Rapporteras till gästen som batteritid till full/återstående. 0 = standard.</string>
     <string name="m_call">Falskt inkommande samtal</string>
     <string name="m_call_ring">Call</string>
     <string name="m_charging">Laddar</string>
@@ -595,6 +597,4 @@
     <string name="vs_nav_compact_sub">Mindre knappar, mer plats för skärmen.</string>
     <string name="nav_dpad">Styrkula</string>
     <string name="m_reset_menu_pos">Återställ menyknappen</string>
-    <string name="m_battery_time">Batteritid (minuter)</string>
-    <string name="m_battery_time_sub">Rapporteras till gästen som batteritid till full/återstående. 0 = standard.</string>
 </resources>

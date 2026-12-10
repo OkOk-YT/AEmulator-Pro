@@ -150,6 +150,8 @@
     <string name="m_airplane">Режим полёта</string>
     <string name="m_apply">Применить</string>
     <string name="m_battery">Батарея</string>
+    <string name="m_battery_time">Время работы от батареи (минуты)</string>
+    <string name="m_battery_time_sub">Гостю сообщается, что батарея полностью заряжена/осталась. 0 = по умолчанию.</string>
     <string name="m_call">Входящий звонок</string>
     <string name="m_call_ring">Позвонить</string>
     <string name="m_charging">Зарядка</string>
@@ -569,6 +571,4 @@
     <string name="help_text">• Android 2.3, 4.0–4.4 — основная поддержка; 5.x–6.x — экспериментально.\n• Только 32-битные ARM-прошивки (armeabi / armeabi-v7a).\n\nФорматы:\n• ZIP для CWM/TWRP (MIUI, CyanogenMod, порты, большинство кастомных прошивок);\n• Samsung: .tar / .tar.md5 из Odin или ZIP с AP_*.tar.md5;\n• factory-образы Google (.tgz / .zip);\n• system.img (ext4, sparse), TWRP-бэкап system.ext4.win;\n• OTA с system.new.dat(.br) + system.transfer.list.\n\nЛучше всего, если в архиве есть boot.img — из него берётся порядок загрузки служб.</string>
     <string name="as_site">Сайт</string>
     <string name="as_channel">Telegram-канал</string>
-    <string name="m_battery_time">Время работы от батареи (минуты)</string>
-    <string name="m_battery_time_sub">Гостю сообщается, что батарея полностью заряжена/осталась. 0 = по умолчанию.</string>
 </resources>

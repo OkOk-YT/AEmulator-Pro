@@ -150,6 +150,8 @@
     <string name="m_airplane">Lėktuvo režimas</string>
     <string name="m_apply">Taikyti</string>
     <string name="m_battery">Baterija</string>
+    <string name="m_battery_time">Baterijos veikimo laikas (min.)</string>
+    <string name="m_battery_time_sub">Svečiui pranešta kaip išsikrovęs / likęs akumuliatoriaus veikimo laikas. 0 = numatytasis.</string>
     <string name="m_call">Netikras įeinantis skambutis</string>
     <string name="m_call_ring">Skambinti</string>
     <string name="m_charging">Kraunasi</string>
@@ -595,6 +597,4 @@
     <string name="vs_nav_compact_sub">Mažesni mygtukai, daugiau vietos ekranui.</string>
     <string name="nav_dpad">Rutulys</string>
     <string name="m_reset_menu_pos">Atkurti meniu mygtuką</string>
-    <string name="m_battery_time">Baterijos veikimo laikas (min.)</string>
-    <string name="m_battery_time_sub">Svečiui pranešta kaip išsikrovęs / likęs akumuliatoriaus veikimo laikas. 0 = numatytasis.</string>
 </resources>

@@ -150,6 +150,8 @@
     <string name="m_airplane">Ұшақ режимі</string>
     <string name="m_apply">Қолдану</string>
     <string name="m_battery">Батарея</string>
+    <string name="m_battery_time">Батарея уақыты (минут)</string>
+    <string name="m_battery_time_sub">Қонаққа батареяның толық / қалған уақыты ретінде хабарланады. 0 = әдепкі.</string>
     <string name="m_call">Жалған кіріс қоңырауы</string>
     <string name="m_call_ring">Қоңырау шалу</string>
     <string name="m_charging">Зарядталуда</string>
@@ -595,6 +597,4 @@
     <string name="vs_nav_compact_sub">Түймелер кішірек, экранға орын көбірек.</string>
     <string name="nav_dpad">Трекбол</string>
     <string name="m_reset_menu_pos">Мәзір түймесін қалпына келтіру</string>
-    <string name="m_battery_time">Батарея уақыты (минут)</string>
-    <string name="m_battery_time_sub">Қонаққа батареяның толық / қалған уақыты ретінде хабарланады. 0 = әдепкі.</string>
 </resources>

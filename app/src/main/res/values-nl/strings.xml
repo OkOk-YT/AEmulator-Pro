@@ -150,6 +150,8 @@
     <string name="m_airplane">Vliegtuigmodus</string>
     <string name="m_apply">Toepassen</string>
     <string name="m_battery">Batterij</string>
+    <string name="m_battery_time">Batterijduur (minuten)</string>
+    <string name="m_battery_time_sub">Gerapporteerd aan de gast als batterijduur vol/resterend. 0 = standaard.</string>
     <string name="m_call">Nep-inkomend gesprek</string>
     <string name="m_call_ring">Bellen</string>
     <string name="m_charging">Opladen</string>
@@ -595,6 +597,4 @@
     <string name="vs_nav_compact_sub">Kleinere knoppen, meer ruimte voor het scherm.</string>
     <string name="nav_dpad">Trackball</string>
     <string name="m_reset_menu_pos">Menuknop resetten</string>
-    <string name="m_battery_time">Batterijduur (minuten)</string>
-    <string name="m_battery_time_sub">Gerapporteerd aan de gast als batterijduur vol/resterend. 0 = standaard.</string>
 </resources>

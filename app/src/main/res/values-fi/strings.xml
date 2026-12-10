@@ -150,6 +150,8 @@
     <string name="m_airplane">Lentotila</string>
     <string name="m_apply">Käytä</string>
     <string name="m_battery">Akku</string>
+    <string name="m_battery_time">Akun kesto (minuutteja)</string>
+    <string name="m_battery_time_sub">Vieraalle ilmoitettiin akun täyteen/jäljellä olevaksi ajaksi. 0 = oletus.</string>
     <string name="m_call">Väärennetty saapuva puhelu</string>
     <string name="m_call_ring">Soita</string>
     <string name="m_charging">Latautuu</string>
@@ -595,6 +597,4 @@
     <string name="vs_nav_compact_sub">Pienemmät painikkeet, enemmän tilaa näytölle.</string>
     <string name="nav_dpad">Pallohiiri</string>
     <string name="m_reset_menu_pos">Nollaa valikkopainike</string>
-    <string name="m_battery_time">Akun kesto (minuutteja)</string>
-    <string name="m_battery_time_sub">Vieraalle ilmoitettiin akun täyteen/jäljellä olevaksi ajaksi. 0 = oletus.</string>
 </resources>

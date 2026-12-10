@@ -150,6 +150,8 @@
     <string name="m_airplane">თვითმფრინავის რეჟიმი</string>
     <string name="m_apply">გამოყენება</string>
     <string name="m_battery">ბატარეა</string>
+    <string name="m_battery_time">ბატარეის დრო (წუთები)</string>
+    <string name="m_battery_time_sub">ეცნობა სტუმარს, როგორც ბატარეის დასრულება/დარჩენილი დრო. 0 = ნაგულისხმევი.</string>
     <string name="m_call">ყალბი შემომავალი ზარი</string>
     <string name="m_call_ring">ზარი</string>
     <string name="m_charging">იტენება</string>
@@ -595,6 +597,4 @@
     <string name="vs_nav_compact_sub">უფრო პატარა ღილაკები, ეკრანისთვის მეტი ადგილი.</string>
     <string name="nav_dpad">ტრეკბოლი</string>
     <string name="m_reset_menu_pos">მენიუს ღილაკის დაბრუნება</string>
-    <string name="m_battery_time">ბატარეის დრო (წუთები)</string>
-    <string name="m_battery_time_sub">ეცნობა სტუმარს, როგორც ბატარეის დასრულება/დარჩენილი დრო. 0 = ნაგულისხმევი.</string>
 </resources>

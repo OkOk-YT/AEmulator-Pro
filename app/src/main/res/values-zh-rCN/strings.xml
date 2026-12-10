@@ -150,6 +150,8 @@
     <string name="m_airplane">飞行模式</string>
     <string name="m_apply">应用</string>
     <string name="m_battery">电池</string>
+    <string name="m_battery_time">电池使用时间（分钟）</string>
+    <string name="m_battery_time_sub">向客人报告电池充满/剩余时间。 0 = 默认。</string>
     <string name="m_call">模拟来电</string>
     <string name="m_call_ring">响铃</string>
     <string name="m_charging">充电中</string>
@@ -569,6 +571,4 @@
     <string name="help_text">• Android 2.3 和 4.0–4.4：主要支持；5.x–6.x：实验性。\n• 仅支持 32 位 ARM 固件（armeabi / armeabi-v7a）。\n\n格式：\n• CWM/TWRP 卡刷 ZIP（MIUI、CyanogenMod、移植包、大多数第三方 ROM）；\n• 三星：Odin .tar / .tar.md5，或包含 AP_*.tar.md5 的 ZIP；\n• Google 出厂镜像（.tgz / .zip）；\n• system.img（ext4、sparse），TWRP 备份 system.ext4.win；\n• 含 system.new.dat(.br) + system.transfer.list 的 OTA 包。\n\n压缩包中最好包含 boot.img：服务启动顺序从中读取。</string>
     <string name="as_site">网站</string>
     <string name="as_channel">Telegram 频道</string>
-    <string name="m_battery_time">电池使用时间（分钟）</string>
-    <string name="m_battery_time_sub">向客人报告电池充满/剩余时间。 0 = 默认。</string>
 </resources>

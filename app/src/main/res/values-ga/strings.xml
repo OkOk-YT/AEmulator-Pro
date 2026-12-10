@@ -150,6 +150,8 @@
     <string name="m_airplane">Mód eitleáin</string>
     <string name="m_apply">Cuir i bhfeidhm</string>
     <string name="m_battery">Ceallra</string>
+    <string name="m_battery_time">Am ceallraí (nóiméid)</string>
+    <string name="m_battery_time_sub">Tuairiscíodh don aoi mar am ceallraí iomlán / fágtha. 0 = réamhshocraithe.</string>
     <string name="m_call">Glao isteach bréige</string>
     <string name="m_call_ring">Glaoigh</string>
     <string name="m_charging">Á luchtú</string>
@@ -595,6 +597,4 @@
     <string name="vs_nav_compact_sub">Cnaipí níos lú, níos mó spáis don scáileán.</string>
     <string name="nav_dpad">Liathróid rianta</string>
     <string name="m_reset_menu_pos">Athshocraigh cnaipe an roghchláir</string>
-    <string name="m_battery_time">Am ceallraí (nóiméid)</string>
-    <string name="m_battery_time_sub">Tuairiscíodh don aoi mar am ceallraí iomlán / fágtha. 0 = réamhshocraithe.</string>
 </resources>

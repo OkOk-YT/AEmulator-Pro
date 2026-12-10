@@ -43,6 +43,7 @@ import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material.icons.rounded.SdCard
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Usb
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
@@ -54,6 +55,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -287,7 +289,10 @@ internal fun FileBrowserDialog(
         placesLoaded = true
         if (first) { started = true; current = start }
     }
-    fun go(dir: File?) { current = dir; AppPrefs.setBrowserDir(ctx, dir?.path) }
+    var searching by remember { mutableStateOf(false) }
+    var query by remember { mutableStateOf("") }
+
+    fun go(dir: File?) { current = dir; AppPrefs.setBrowserDir(ctx, dir?.path); query = ""; searching = false }
 
     var sortKey by remember { mutableStateOf(SortKey.of(AppPrefs.browserSort(ctx))) }
     var asc by remember { mutableStateOf(AppPrefs.browserSortAsc(ctx)) }
@@ -328,6 +333,10 @@ internal fun FileBrowserDialog(
                         if (dir != null) Text(dir.path, style = MaterialTheme.typography.bodySmall, maxLines = 1,
                             overflow = TextOverflow.StartEllipsis, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
+                    if (dir != null) IconButton(onClick = { searching = !searching; if (!searching) query = "" }) {
+                        Icon(if (searching) Icons.Rounded.Close else Icons.Rounded.Search,
+                            stringResource(if (searching) R.string.cancel else R.string.fb_search))
+                    }
                     TextButton(onClick = onSystemPicker) { Text(stringResource(R.string.fb_system_picker)) }
                 }
 
@@ -335,6 +344,21 @@ internal fun FileBrowserDialog(
                     AccessPane(onGranted = { granted = FileAccess.granted(ctx) }, onSystemPicker = onSystemPicker)
                 } else {
                     
+                    if (searching) {
+                        OutlinedTextField(
+                            value = query,
+                            onValueChange = { query = it },
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+                            placeholder = { Text(stringResource(R.string.fb_search_hint)) },
+                            leadingIcon = { Icon(Icons.Rounded.Search, null) },
+                            trailingIcon = {
+                                if (query.isNotEmpty()) IconButton(onClick = { query = "" }) {
+                                    Icon(Icons.Rounded.Close, stringResource(R.string.fb_clear))
+                                }
+                            },
+                            singleLine = true,
+                        )
+                    }
                     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         for (k in SortKey.entries) FilterChip(
@@ -356,7 +380,7 @@ internal fun FileBrowserDialog(
 
                     Box(Modifier.weight(1f).fillMaxWidth()) {
                         if (dir == null) PlacesList(places, placesLoaded) { go(it) }
-                        else FolderList(dir, multiple, sortKey, asc, hidden, selected,
+                        else FolderList(dir, multiple, sortKey, asc, hidden, selected, query,
                             onOpen = { go(it) },
                             
                             onFile = { e ->
@@ -411,7 +435,7 @@ internal fun PlacesList(places: List<Place>, loaded: Boolean, onOpen: (File) -> 
 @Composable
 private fun FolderList(
     dir: File, multiple: Boolean, key: SortKey, asc: Boolean, showHidden: Boolean,
-    selected: List<Entry>, onOpen: (File) -> Unit, onFile: (Entry) -> Unit, onHold: (Entry) -> Unit,
+    selected: List<Entry>, query: String, onOpen: (File) -> Unit, onFile: (Entry) -> Unit, onHold: (Entry) -> Unit,
 ) {
     val haptic = LocalHapticFeedback.current
     val ctx = LocalContext.current
@@ -427,10 +451,14 @@ private fun FolderList(
         Listing.Loading -> Centered { CircularProgressIndicator() }
         Listing.Unreadable -> Centered { Message(stringResource(R.string.fb_unreadable)) }
         is Listing.Ok -> {
-            val shown = remember(l, key, asc, showHidden) {
-                l.entries.filter { showHidden || !it.name.startsWith(".") }.sortedWith(entryComparator(key, asc))
+            val shown = remember(l, key, asc, showHidden, query) {
+                val q = query.trim()
+                l.entries
+                    .filter { showHidden || !it.name.startsWith(".") }
+                    .filter { q.isEmpty() || it.name.contains(q, ignoreCase = true) }
+                    .sortedWith(entryComparator(key, asc))
             }
-            if (shown.isEmpty()) Centered { Message(stringResource(R.string.fb_empty)) }
+            if (shown.isEmpty()) Centered { Message(stringResource(if (query.isBlank()) R.string.fb_empty else R.string.fb_search_empty)) }
             else LazyColumn(Modifier.fillMaxSize(), state = state) {
                 items(shown, key = { it.path }) { e ->
                     val checked = !e.isDir && selected.any { it.path == e.path }

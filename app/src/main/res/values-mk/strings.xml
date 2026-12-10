@@ -150,6 +150,8 @@
     <string name="m_airplane">Авионски режим</string>
     <string name="m_apply">Примени</string>
     <string name="m_battery">Батерија</string>
+    <string name="m_battery_time">Време на батерија (минути)</string>
+    <string name="m_battery_time_sub">Пријавено на гостинот како време на батеријата до полна / преостаната. 0 = стандардно.</string>
     <string name="m_call">Лажен дојдовен повик</string>
     <string name="m_call_ring">Повикај</string>
     <string name="m_charging">Полнење</string>
@@ -595,6 +597,4 @@
     <string name="vs_nav_compact_sub">Помали копчиња, повеќе простор за екранот.</string>
     <string name="nav_dpad">Трекбол</string>
     <string name="m_reset_menu_pos">Ресетирај го копчето за мени</string>
-    <string name="m_battery_time">Време на батерија (минути)</string>
-    <string name="m_battery_time_sub">Пријавено на гостинот како време на батеријата до полна / преостаната. 0 = стандардно.</string>
 </resources>

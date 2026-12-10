@@ -150,6 +150,8 @@
     <string name="m_airplane">Рэжым палёту</string>
     <string name="m_apply">Ужыць</string>
     <string name="m_battery">Акумулятар</string>
+    <string name="m_battery_time">Час працы батарэі (хвілін)</string>
+    <string name="m_battery_time_sub">Паведамляецца госцю, што час зараду батарэі цалкам зараджаны / засталося. 0 = па змаўчанні.</string>
     <string name="m_call">Фальшывы ўваходны выклік</string>
     <string name="m_call_ring">Выклік</string>
     <string name="m_charging">Зарадка</string>
@@ -595,6 +597,4 @@
     <string name="vs_nav_compact_sub">Меншыя кнопкі, больш месца для экрана.</string>
     <string name="nav_dpad">Трэкбол</string>
     <string name="m_reset_menu_pos">Скінуць кнопку меню</string>
-    <string name="m_battery_time">Час працы батарэі (хвілін)</string>
-    <string name="m_battery_time_sub">Паведамляецца госцю, што час зараду батарэі цалкам зараджаны / засталося. 0 = па змаўчанні.</string>
 </resources>

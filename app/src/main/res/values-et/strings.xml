@@ -150,6 +150,8 @@
     <string name="m_airplane">Lennurežiim</string>
     <string name="m_apply">Rakenda</string>
     <string name="m_battery">Aku</string>
+    <string name="m_battery_time">Aku tööaeg (minutites)</string>
+    <string name="m_battery_time_sub">Külalisele teatatakse kui aku täis / järelejäänud tööaeg. 0 = vaikimisi.</string>
     <string name="m_call">Võlts-sissetulev kõne</string>
     <string name="m_call_ring">Helista</string>
     <string name="m_charging">Laeb</string>
@@ -595,6 +597,4 @@
     <string name="vs_nav_compact_sub">Väiksemad nupud, rohkem ruumi ekraanile.</string>
     <string name="nav_dpad">Hiirekuul</string>
     <string name="m_reset_menu_pos">Lähtesta menüünupp</string>
-    <string name="m_battery_time">Aku tööaeg (minutites)</string>
-    <string name="m_battery_time_sub">Külalisele teatatakse kui aku täis / järelejäänud tööaeg. 0 = vaikimisi.</string>
 </resources>

@@ -150,6 +150,8 @@
     <string name="m_airplane">Način rada u zrakoplovu</string>
     <string name="m_apply">Primijeni</string>
     <string name="m_battery">Baterija</string>
+    <string name="m_battery_time">Vrijeme trajanja baterije (minute)</string>
+    <string name="m_battery_time_sub">Prijavljeno gostu kao vrijeme pune/preostale baterije. 0 = zadano.</string>
     <string name="m_call">Lažni dolazni poziv</string>
     <string name="m_call_ring">Poziv</string>
     <string name="m_charging">Punjenje</string>
@@ -595,6 +597,4 @@
     <string name="vs_nav_compact_sub">Manji gumbi, više prostora za zaslon.</string>
     <string name="nav_dpad">Trackball</string>
     <string name="m_reset_menu_pos">Resetiraj gumb izbornika</string>
-    <string name="m_battery_time">Vrijeme trajanja baterije (minute)</string>
-    <string name="m_battery_time_sub">Prijavljeno gostu kao vrijeme pune/preostale baterije. 0 = zadano.</string>
 </resources>

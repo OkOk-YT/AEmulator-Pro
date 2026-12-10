@@ -150,6 +150,8 @@
     <string name="m_airplane">Režim Lietadlo</string>
     <string name="m_apply">Použiť</string>
     <string name="m_battery">Batéria</string>
+    <string name="m_battery_time">Výdrž batérie (minúty)</string>
+    <string name="m_battery_time_sub">Hosťovi sa hlási ako plná / zostávajúca výdrž batérie. 0 = predvolená hodnota.</string>
     <string name="m_call">Falošný prichádzajúci hovor</string>
     <string name="m_call_ring">Zavolať</string>
     <string name="m_charging">Nabíjanie</string>
@@ -595,6 +597,4 @@
     <string name="vs_nav_compact_sub">Menšie tlačidlá, viac miesta pre obrazovku.</string>
     <string name="nav_dpad">Trackball</string>
     <string name="m_reset_menu_pos">Obnoviť tlačidlo ponuky</string>
-    <string name="m_battery_time">Výdrž batérie (minúty)</string>
-    <string name="m_battery_time_sub">Hosťovi sa hlási ako plná / zostávajúca výdrž batérie. 0 = predvolená hodnota.</string>
 </resources>

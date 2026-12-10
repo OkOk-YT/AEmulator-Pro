@@ -150,6 +150,8 @@
     <string name="m_airplane">Način letala</string>
     <string name="m_apply">Uporabi</string>
     <string name="m_battery">Baterija</string>
+    <string name="m_battery_time">Čas delovanja baterije (minute)</string>
+    <string name="m_battery_time_sub">Sporočeno gostu kot čas napolnjenosti baterije/preostanek. 0 = privzeto.</string>
     <string name="m_call">Lažni dohodni klic</string>
     <string name="m_call_ring">Pokliči</string>
     <string name="m_charging">Polnjenje</string>
@@ -595,6 +597,4 @@
     <string name="vs_nav_compact_sub">Manjši gumbi, več prostora za zaslon.</string>
     <string name="nav_dpad">Sledilna kroglica</string>
     <string name="m_reset_menu_pos">Ponastavi gumb menija</string>
-    <string name="m_battery_time">Čas delovanja baterije (minute)</string>
-    <string name="m_battery_time_sub">Sporočeno gostu kot čas napolnjenosti baterije/preostanek. 0 = privzeto.</string>
 </resources>

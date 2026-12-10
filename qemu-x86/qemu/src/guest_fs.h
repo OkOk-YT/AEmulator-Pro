@@ -16,7 +16,7 @@
 #define GUEST_FS_H
 
 struct statfs;
-void guest_fs_fake(const char *path, struct statfs *st);
+void guest_fs_fake(const char *gpath, struct statfs *st);
  
 int guest_fs_try_open(const char *path, int flags, int *fd);
 

@@ -150,6 +150,8 @@
     <string name="m_airplane">Ինքնաթիռի ռեժիմ</string>
     <string name="m_apply">Կիրառել</string>
     <string name="m_battery">Մարտկոց</string>
+    <string name="m_battery_time">Մարտկոցի ժամանակը (րոպե)</string>
+    <string name="m_battery_time_sub">Հյուրին զեկուցվել է որպես մարտկոցի լիցքաթափման/մնացած ժամանակը: 0 = լռելյայն:</string>
     <string name="m_call">Կեղծ մուտքային զանգ</string>
     <string name="m_call_ring">Զանգ</string>
     <string name="m_charging">Լիցքավորվում է</string>
@@ -595,6 +597,4 @@
     <string name="vs_nav_compact_sub">Ավելի փոքր կոճակներ, էկրանի համար ավելի շատ տեղ։</string>
     <string name="nav_dpad">Թրեքբոլ</string>
     <string name="m_reset_menu_pos">Վերակայել ընտրացանկի կոճակը</string>
-    <string name="m_battery_time">Մարտկոցի ժամանակը (րոպե)</string>
-    <string name="m_battery_time_sub">Հյուրին զեկուցվել է որպես մարտկոցի լիցքաթափման/մնացած ժամանակը: 0 = լռելյայն:</string>
 </resources>

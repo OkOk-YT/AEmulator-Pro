@@ -150,6 +150,8 @@
     <string name="m_airplane">Lidmašīnas režīms</string>
     <string name="m_apply">Lietot</string>
     <string name="m_battery">Akumulators</string>
+    <string name="m_battery_time">Akumulatora darbības laiks (minūtes)</string>
+    <string name="m_battery_time_sub">Viesim tiek ziņots kā akumulatora uzlādes laiks / atlikušais laiks. 0 = noklusējuma.</string>
     <string name="m_call">Viltots ienākošais zvans</string>
     <string name="m_call_ring">Zvanīt</string>
     <string name="m_charging">Uzlāde</string>
@@ -595,6 +597,4 @@
     <string name="vs_nav_compact_sub">Mazākas pogas, vairāk vietas ekrānam.</string>
     <string name="nav_dpad">Trekbumba</string>
     <string name="m_reset_menu_pos">Atiestatīt izvēlnes pogu</string>
-    <string name="m_battery_time">Akumulatora darbības laiks (minūtes)</string>
-    <string name="m_battery_time_sub">Viesim tiek ziņots kā akumulatora uzlādes laiks / atlikušais laiks. 0 = noklusējuma.</string>
 </resources>

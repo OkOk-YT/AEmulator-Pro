@@ -150,6 +150,8 @@
     <string name="m_airplane">โหมดเครื่องบิน</string>
     <string name="m_apply">ใช้</string>
     <string name="m_battery">แบตเตอรี่</string>
+    <string name="m_battery_time">เวลาแบตเตอรี่ (นาที)</string>
+    <string name="m_battery_time_sub">รายงานให้แขกทราบว่าเวลาแบตเตอรี่เต็ม/คงเหลือ 0 = ค่าเริ่มต้น</string>
     <string name="m_call">สายเรียกเข้าปลอม</string>
     <string name="m_call_ring">Call</string>
     <string name="m_charging">กำลังชาร์จ</string>
@@ -569,6 +571,4 @@
     <string name="help_text">• Android 2.2 และ 4.0–4.4: รองรับเป็นหลัก; 5.x–6.x: ทดลอง\n• เฉพาะเฟิร์มแวร์ ARM 32 บิต (armeabi / armeabi-v7a)\n\nรูปแบบไฟล์:\n• ไฟล์ ZIP รีคัฟเวอรี CWM/TWRP (MIUI, CyanogenMod, พอร์ต, รอมแต่งส่วนใหญ่);\n• Samsung: Odin .tar / .tar.md5 หรือ ZIP ที่มี AP_*.tar.md5;\n• อิมเมจจากโรงงานของ Google (.tgz / .zip);\n• system.img (ext4, sparse, YAFFS2), ข้อมูลสำรอง TWRP system.ext4.win;\n• OTA ที่มี system.new.dat(.br) + system.transfer.list\n\nดีที่สุดหากไฟล์เก็บถาวรมี boot.img: ลำดับการเริ่มบริการจะอ่านมาจากไฟล์นี้</string>
     <string name="as_site">เว็บไซต์</string>
     <string name="as_channel">ช่อง Telegram</string>
-    <string name="m_battery_time">เวลาแบตเตอรี่ (นาที)</string>
-    <string name="m_battery_time_sub">รายงานให้แขกทราบว่าเวลาแบตเตอรี่เต็ม/คงเหลือ 0 = ค่าเริ่มต้น</string>
 </resources>

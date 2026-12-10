@@ -150,6 +150,8 @@
     <string name="m_airplane">Modo avião</string>
     <string name="m_apply">Aplicar</string>
     <string name="m_battery">Bateria</string>
+    <string name="m_battery_time">Tempo da bateria (minutos)</string>
+    <string name="m_battery_time_sub">Relatado ao hóspede como tempo de bateria totalmente/restante. 0 = padrão.</string>
     <string name="m_call">Chamada recebida falsa</string>
     <string name="m_call_ring">Anel</string>
     <string name="m_charging">Carregando</string>
@@ -569,6 +571,4 @@
     <string name="help_text">• Android 2.3 e 4.0–4.4: suporte principal; 5.x–6.x: experimental.\n• Apenas firmware ARM de 32 bits (armeabi / armeabi-v7a).\n\nFormatos:\n• ZIP de recovery CWM/TWRP (MIUI, CyanogenMod, ports, a maioria das ROMs custom);\n• Samsung: .tar / .tar.md5 do Odin ou ZIP com AP_*.tar.md5;\n• imagens de fábrica do Google (.tgz / .zip);\n• system.img (ext4, sparse), backup TWRP system.ext4.win;\n• OTA com system.new.dat(.br) + system.transfer.list.\n\nO ideal é o arquivo conter boot.img: dele vem a ordem de inicialização dos serviços.</string>
     <string name="as_site">Site</string>
     <string name="as_channel">Canal no Telegram</string>
-    <string name="m_battery_time">Tempo da bateria (minutos)</string>
-    <string name="m_battery_time_sub">Relatado ao hóspede como tempo de bateria totalmente/restante. 0 = padrão.</string>
 </resources>

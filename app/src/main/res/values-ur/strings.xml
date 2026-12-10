@@ -150,6 +150,8 @@
     <string name="m_airplane">ہوائی جہاز موڈ</string>
     <string name="m_apply">لاگو کریں</string>
     <string name="m_battery">بیٹری</string>
+    <string name="m_battery_time">بیٹری کا وقت (منٹ)</string>
+    <string name="m_battery_time_sub">مہمان کو بیٹری کے مکمل/بقیہ وقت کے طور پر اطلاع دی گئی۔ 0 = ڈیفالٹ۔</string>
     <string name="m_call">جعلی آنے والی کال</string>
     <string name="m_call_ring">Call</string>
     <string name="m_charging">چارج ہو رہا ہے</string>
@@ -569,6 +571,4 @@
     <string name="help_text">• Android 2.2 اور 4.0–4.4: بنیادی معاونت؛ 5.x–6.x: تجرباتی۔\n• صرف 32-bit ARM فرم ویئر (armeabi / armeabi-v7a)۔\n\nفارمیٹس:\n• CWM/TWRP ریکوری ZIP (MIUI، CyanogenMod، پورٹس، زیادہ تر کسٹم ROMs)؛\n• Samsung: Odin .tar / .tar.md5 یا AP_*.tar.md5 والی ZIP؛\n• Google کی فیکٹری امیجز (.tgz / .zip)؛\n• system.img (ext4، sparse، YAFFS2)، TWRP بیک اپ system.ext4.win؛\n• system.new.dat(.br) + system.transfer.list کے ساتھ OTA۔\n\nسب سے بہتر یہ ہے کہ آرکائیو میں boot.img موجود ہو: سروسز کے آغاز کی ترتیب اسی سے لی جاتی ہے۔</string>
     <string name="as_site">ویب سائٹ</string>
     <string name="as_channel">Telegram چینل</string>
-    <string name="m_battery_time">بیٹری کا وقت (منٹ)</string>
-    <string name="m_battery_time_sub">مہمان کو بیٹری کے مکمل/بقیہ وقت کے طور پر اطلاع دی گئی۔ 0 = ڈیفالٹ۔</string>
 </resources>
