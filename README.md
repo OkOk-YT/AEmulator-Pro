@@ -19,9 +19,6 @@
 
 </div>
 
-<p align="center"><img src="docs/assets/rainbow.svg" width="100%" alt=""/></p>
-
-
 Turn a firmware file into a working Android 1.0 to 17 virtual machine on your phone. HTC Sense, TouchWiz, MIUI and AOSP are all supported. AEmulator Pro runs legacy ARM code through a patched QEMU, emulates the kernel’s binder, renders with your phone’s GPU and pipes sound through Android’s audio stack. No root. No PC. Everything stays inside a normal app.
 
 ## Features
