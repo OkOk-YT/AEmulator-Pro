@@ -825,14 +825,38 @@ class Importer(
     private var deferred: MutableList<Pair<File, String>>? = null
 
     private fun importZip(ch: FileChannel, name: String, depth: Int) {
-        val zip = ZipFile.builder().setSeekableByteChannel(ch).get()
+        val zip = try {
+            ZipFile.builder().setSeekableByteChannel(ch).get()
+        } catch (e: Exception) {
+            throw asEncryptedZipError(e, name)
+        }
         val prevCh = zipChannel
         zipChannel = ch
         try { importZipEntries(zip, name, depth) } finally { zipChannel = prevCh }
     }
 
+    private fun isEncryptedZipEntry(e: ZipArchiveEntry): Boolean =
+        e.method == 99 || // WinZip AES
+            e.generalPurposeBit?.usesEncryption() == true || e.generalPurposeBit?.usesStrongEncryption() == true
+
+    private fun checkNoEncryptedZipEntries(entries: List<ZipArchiveEntry>) {
+        val enc = entries.firstOrNull { !it.isDirectory && isEncryptedZipEntry(it) } ?: return
+        throw LocalizedIOException("encrypted ZIP entries are not supported: ${enc.name}", R.string.imp_encrypted_zip_not_supported, enc.name)
+    }
+
+    private fun asEncryptedZipError(t: Throwable, label: String): Throwable {
+        var c: Throwable? = t
+        while (c != null) {
+            if (c.message?.contains("encrypt", ignoreCase = true) == true)
+                return LocalizedIOException("encrypted ZIP entries are not supported: $label", R.string.imp_encrypted_zip_not_supported, label)
+            c = c.cause
+        }
+        return t
+    }
+
     private fun importZipEntries(zip: ZipFile, name: String, depth: Int) {
         val entries = zip.entries.toList()
+        checkNoEncryptedZipEntries(entries)
         val total = entries.sumOf { maxOf(0L, it.size) }.coerceAtLeast(1)
         var done = 0L
         
@@ -3093,10 +3117,16 @@ class Importer(
     
     private fun importCrx(src: RandomSource, name: String, depth: Int) {
         val start = CrxContainer.zipStart(src) ?: throw LocalizedIOException("unknown file format \"$name\"", R.string.imp_unknown_file_format, name)
-        ZipFile.builder().setSeekableByteChannel(RandomSourceChannel(src, start)).get().use { zip ->
+        val crxZip = try {
+            ZipFile.builder().setSeekableByteChannel(RandomSourceChannel(src, start)).get()
+        } catch (e: Exception) {
+            throw asEncryptedZipError(e, name)
+        }
+        crxZip.use { zip ->
             val entries = zip.entries.toList()
                 .filter { !it.isDirectory && it.size >= 1024 && !it.name.startsWith("_metadata/") && !it.name.equals("manifest.json", true) }
                 .sortedByDescending { it.size }
+            checkNoEncryptedZipEntries(entries)
             if (entries.isEmpty()) throw LocalizedIOException("unknown file format \"$name\"", R.string.imp_unknown_file_format, name)
             log("crx: " + entries.joinToString { "${it.name} ${it.size shr 20} MB" })
             for (e in entries) {

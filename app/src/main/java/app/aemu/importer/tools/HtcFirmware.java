@@ -209,6 +209,10 @@ public final class HtcFirmware {
                 log.accept("RUU: " + e.getName() + " -> " + dst.getName() + " (" + dst.length() + " bytes)");
                 if (got.size() == 3) break;
             }
+        } catch (java.util.zip.ZipException e) {
+            String m = String.valueOf(e.getMessage()).toLowerCase(Locale.US);
+            if (m.contains("encrypt")) throw new IOException("rom.zip: encrypted ZIP entries are not supported (decrypt the archive first)", e);
+            throw e;
         }
     }
 

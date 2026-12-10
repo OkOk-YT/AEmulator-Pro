@@ -156,7 +156,7 @@ object AppPrefs {
     fun setNewHome(ctx: Context, v: Boolean) = sp(ctx).edit().putBoolean("new_home", v).apply()
 
     
-    fun builtinBrowser(ctx: Context): Boolean = sp(ctx).getBoolean("builtin_browser", true)
+    fun builtinBrowser(ctx: Context): Boolean = sp(ctx).getBoolean("builtin_browser", false)
     fun setBuiltinBrowser(ctx: Context, v: Boolean) = sp(ctx).edit().putBoolean("builtin_browser", v).apply()
 
     

@@ -1306,7 +1306,28 @@ public final class FirmwareToolset {
         static void oemHisense(File f,File out,Consumer<String>log)throws Exception{File d=new File(out,"hisense_payload.bin");try(RandomAccessFile r=new RandomAccessFile(f,"r")){r.seek(Math.min(16,r.length()));try(OutputStream os=new FileOutputStream(d)){copy(r,os,r.length()-r.getFilePointer());}}extractAny(d,new File(out,"hisense"),log,1);}
         static void oemAmlogic(File f,File out,Consumer<String>log)throws Exception{if(detect(f).equals("ZIP"))unzip(f,out);else genericScan(f,out,log);}
 
-        static void unzip(File f,File out)throws Exception{try(ZipFile z=ZipFile.builder().setFile(f).get()){Enumeration<ZipArchiveEntry>e=z.getEntries();while(e.hasMoreElements()){ZipArchiveEntry x=e.nextElement();if(x.isDirectory())continue;File d=safeResolve(out,x.getName());d.getParentFile().mkdirs();try(InputStream in=z.getInputStream(x);OutputStream os=new FileOutputStream(d)){copy(in,os);}}}}
+        static void unzip(File f,File out)throws Exception{
+            try(ZipFile z=ZipFile.builder().setFile(f).get()){
+                Enumeration<ZipArchiveEntry>e=z.getEntries();
+                while(e.hasMoreElements()){
+                    ZipArchiveEntry x=e.nextElement();
+                    if(!x.isDirectory()&&isEncryptedZipEntry(x))throw new IOException("encrypted ZIP entries are not supported: "+x.getName()+" (decrypt the archive first)");
+                }
+                e=z.getEntries();
+                while(e.hasMoreElements()){
+                    ZipArchiveEntry x=e.nextElement();
+                    if(x.isDirectory())continue;
+                    File d=safeResolve(out,x.getName());d.getParentFile().mkdirs();
+                    try(InputStream in=z.getInputStream(x);OutputStream os=new FileOutputStream(d)){copy(in,os);}
+                }
+            }catch(IOException e){
+                String m=String.valueOf(e.getMessage()).toLowerCase(Locale.US);
+                if(e.getMessage()!=null&&e.getMessage().startsWith("encrypted ZIP entries are not supported:"))throw e;
+                if(m.contains("encrypt"))throw new IOException("encrypted ZIP entries are not supported (decrypt the archive first)",e);
+                throw e;
+            }
+        }
+        static boolean isEncryptedZipEntry(ZipArchiveEntry x){return x.getMethod()==99||(x.getGeneralPurposeBit()!=null&&(x.getGeneralPurposeBit().usesEncryption()||x.getGeneralPurposeBit().usesStrongEncryption()));}
         static void decompress(File f,File out,String t)throws Exception{try(InputStream in=t.equals("gz")?new GZIPInputStream(new FileInputStream(f)):t.equals("xz")?new XZCompressorInputStream(new FileInputStream(f)):new BZip2CompressorInputStream(new FileInputStream(f));OutputStream os=new FileOutputStream(out)){copy(in,os);}}
         static void genericScan(File f,File out,Consumer<String>log)throws Exception{byte[]h=readHead(f,64<<10);int p=indexOf(h,"PK\u0003\u0004".getBytes(StandardCharsets.ISO_8859_1),0);if(p>0){File d=new File(out,"embedded.zip");try(RandomAccessFile r=new RandomAccessFile(f,"r")){r.seek(p);try(OutputStream os=new FileOutputStream(d)){copy(r,os,r.length()-p);}}log.accept("PKG: embedded ZIP at "+p);return;}File d=new File(out,safe(f.getName()));copy(f,d);}
     }

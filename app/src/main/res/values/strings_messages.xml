@@ -146,6 +146,7 @@
     <string name="imp_empty_or_truncated_firmware_file">empty or truncated firmware file</string>
     <string name="imp_ofp_zip_produced_no_files">OFP ZIP produced no files</string>
     <string name="imp_zip_without_random_access">zip without random access</string>
+    <string name="imp_encrypted_zip_not_supported">encrypted ZIP entries are not supported (%1$s): decrypt the archive first</string>
     <string name="imp_z_without_random_access">7z without random access</string>
     <string name="imp_unknown_file_format">unknown file format \"%1$s\"</string>
     <string name="imp_compressed_file_is_empty">compressed file is empty: %1$s</string>
