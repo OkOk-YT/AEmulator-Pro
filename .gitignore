@@ -9,13 +9,3 @@ local.properties
 *.iml
 /dist/
 .claude/
-__pycache__/
-keystore/
-keystore.properties
-*.jks
-*.keystore
-# root scratch scripts/captures - do not commit
-/*.luau
-/gen_*.py
-/edit_capture*.jpg
-/redesign_check.jpg
