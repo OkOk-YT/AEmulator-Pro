@@ -131,6 +131,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Minimize
+import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material.icons.rounded.PowerSettingsNew
 import androidx.compose.material.icons.rounded.Terminal
 import androidx.compose.material.icons.rounded.VolumeDown
@@ -169,10 +170,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.aemu.core.BluetoothPermissions
 import app.aemu.core.Engine
+import app.aemu.core.FoldableLayout
+import app.aemu.core.FoldablePosture
 import app.aemu.core.GuestLog
 import app.aemu.core.GuestVm
-import app.aemu.core.NetworkType
 import app.aemu.core.ImageStore
+import app.aemu.core.NetworkType
 import app.aemu.core.InputService
 import app.aemu.core.SplitLayout
 import app.aemu.core.TabRegistry
@@ -270,6 +273,8 @@ open class VmActivity : ComponentActivity() {
     private var userFrac by mutableStateOf<app.aemu.core.DisplayGeometry.Frac?>(null)
     private var resizeMode by mutableStateOf(false)
     private var resizeOverlay: ScreenResizeOverlay? = null
+    private var posture by mutableStateOf(FoldablePosture.FLAT)
+    private val foldLayoutState = mutableStateOf<FoldableLayout?>(null)
     
     private val hostPermissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
         if (::vm.isInitialized) {
@@ -366,6 +371,7 @@ open class VmActivity : ComponentActivity() {
         }
         registerTabCloseReceiver()
         val s = vm.settings
+        posture = FoldablePosture.fromId(stored.settings.foldablePosture)
         userFrac = loadScreenFrac(vm.img.id)
         showLed = s.showLed
         if (s.keepScreenOn) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -413,6 +419,16 @@ open class VmActivity : ComponentActivity() {
         
         frameView = android.widget.ImageView(this).apply { scaleType = android.widget.ImageView.ScaleType.CENTER_CROP }
         root.addView(frameView, FrameLayout.LayoutParams(-1, -1))
+        val foldFrame = ComposeView(this).apply {
+            setContent {
+                AemuTheme(forceDark = true) {
+                    Canvas(Modifier.fillMaxSize()) {
+                        foldLayoutState.value?.let { drawFoldable(it) }
+                    }
+                }
+            }
+        }
+        root.addView(foldFrame, FrameLayout.LayoutParams(-1, -1))
         root.addView(box, FrameLayout.LayoutParams(0, 0))
         applyVmTheme()
         val overlay = ComposeView(this).apply { setContent { AemuTheme(forceDark = true) { Overlay() } } }
@@ -460,6 +476,7 @@ open class VmActivity : ComponentActivity() {
             val fv = frameView
             
             if (skin != null && skinPic != null && fv != null && controlsTurns == 0 && aw <= ah) {
+                foldLayoutState.value = null
                 val l = app.aemu.core.DeviceSkin.layout(aw, (ah - controlsHeightPx).coerceAtLeast(1), skinPic.first, skinPic.second,
                     skin, vmTheme.skinKeys, gw, gh)
                 fun place(v: View, b: app.aemu.core.DeviceSkin.Box) {
@@ -493,16 +510,18 @@ open class VmActivity : ComponentActivity() {
             val frac = userFrac
             val fit = if (frac != null) DisplayGeometry.place(area, frac, minW, minH)
                 else DisplayGeometry.fit(rw, rh, gw, gh, controlsHeightPx, controlsTurns, s.hostResolution)
+            val layout = FoldableLayout.compute(area, gw, gh, posture, resources.displayMetrics.density, fit)
+            foldLayoutState.value = layout
             resizeOverlay?.let { o ->
-                if (o.area != area || o.screen != fit || o.minWidth != minW || o.minHeight != minH) {
-                    o.area = area; o.screen = fit; o.minWidth = minW; o.minHeight = minH; o.invalidate()
+                if (o.area != area || o.screen != layout.box || o.minWidth != minW || o.minHeight != minH) {
+                    o.area = area; o.screen = layout.box; o.minWidth = minW; o.minHeight = minH; o.invalidate()
                 }
             }
-            val w = fit.width
-            val h = fit.height
+            val w = layout.box.width
+            val h = layout.box.height
             val lp = box.layoutParams as FrameLayout.LayoutParams
-            val left = fit.left
-            val top = fit.top
+            val left = layout.box.left
+            val top = layout.box.top
             if (guestTopPx != top) guestTopPx = top
             box.rotation = 0f
             if (lp.width != w || lp.height != h || lp.topMargin != top || lp.leftMargin != left) {
@@ -716,7 +735,7 @@ open class VmActivity : ComponentActivity() {
         vmRoot = null
         heldNavKeys.releaseAll()
         vnc?.stop(); vnc = null; vncOn = false
-        recorder?.let { r -> recorder = null; recOn = false; thread { r.stop() } }
+        recorder?.let { r -> vm.audio.audioCaptureHook = null; recorder = null; recOn = false; thread { r.stop() } }
         if (::guest.isInitialized) guest.stop()
         shellRx?.let { runCatching { unregisterReceiver(it) } }
         guestShellSession?.close()
@@ -857,9 +876,28 @@ open class VmActivity : ComponentActivity() {
     private fun toast(msg: String) = runOnUiThread { Toast.makeText(this, msg, Toast.LENGTH_SHORT).show() }
 
     private fun applyResizeMode(on: Boolean) {
+        if (on && posture != FoldablePosture.FLAT) { toast(getString(R.string.fp_resize_locked)); return }
         resizeMode = on
         resizeOverlay?.visibility = if (on) View.VISIBLE else View.GONE
         if (on) { updateGuestLayout?.invoke(); toast(getString(R.string.vi_resize_hint)) }
+    }
+
+    private fun postureLabel(p: FoldablePosture): Int = when (p) {
+        FoldablePosture.FLEX -> R.string.fp_flex
+        FoldablePosture.CLOSED -> R.string.fp_closed
+        FoldablePosture.FLAT -> R.string.fp_flat
+    }
+
+    private fun applyPosture(p: FoldablePosture) {
+        if (p == posture) return
+        posture = p
+        if (resizeMode) applyResizeMode(false)
+        updateGuestLayout?.invoke()
+        runCatching {
+            ImageStore.update(applicationContext, vm.img.id) { img ->
+                img.copy(settings = img.settings.copy(foldablePosture = p.id))
+            }
+        }
     }
 
     private fun loadScreenFrac(id: String): app.aemu.core.DisplayGeometry.Frac? = runCatching {
@@ -1054,6 +1092,7 @@ open class VmActivity : ComponentActivity() {
     
     private fun toggleRecording() {
         recorder?.let { r ->
+            vm.audio.audioCaptureHook = null
             recorder = null; recOn = false
             thread {
                 r.stop()
@@ -1069,8 +1108,10 @@ open class VmActivity : ComponentActivity() {
         val h = guest.h
         if (dir == null || w <= 0 || h <= 0) { toast(getString(R.string.m_failed)); return }
         val name = "aemu-" + java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.US).format(java.util.Date()) + ".mp4"
-        val r = app.aemu.core.ScreenRecorder(java.io.File(dir, name), w, h, { px -> grabFrame(px) }, vm::log)
+        val r = app.aemu.core.ScreenRecorder(java.io.File(dir, name), w, h, { px -> grabFrame(px) }, vm::log,
+            audioRate = if (vm.img.api < 14) 44100 else app.aemu.core.AudioOut.RATE)
         if (!r.start()) { toast(getString(R.string.m_failed)); return }
+        vm.audio.audioCaptureHook = { buf, off, len -> r.onAudioPcm(buf, off, len) }
         recorder = r; recOn = true
     }
 
@@ -1568,11 +1609,21 @@ open class VmActivity : ComponentActivity() {
                         onClick = { menu = false; rotateScreen() })
                     DropdownMenuItem(text = { Text(stringResource(if (resizeMode) R.string.m_resize_done else R.string.m_resize_screen)) },
                         leadingIcon = { Icon(Icons.Rounded.AspectRatio, null) },
-                        enabled = skinLayout == null, onClick = { menu = false; applyResizeMode(!resizeMode) })
+                        enabled = skinLayout == null && posture == FoldablePosture.FLAT,
+                        onClick = { menu = false; applyResizeMode(!resizeMode) })
                     if (userFrac != null) DropdownMenuItem(text = { Text(stringResource(R.string.m_resize_reset)) },
                         leadingIcon = { Icon(Icons.Rounded.RestartAlt, null) },
                         onClick = { menu = false; userFrac = null; saveScreenFrac(vm.img.id); updateGuestLayout?.invoke() })
                     
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.fp_posture) + ": " + stringResource(postureLabel(posture))) },
+                        leadingIcon = { Icon(Icons.Rounded.PhoneAndroid, null) },
+                        enabled = skinLayout == null,
+                        onClick = {
+                            menu = false
+                            applyPosture(FoldablePosture.entries[(posture.ordinal + 1) % FoldablePosture.entries.size])
+                        },
+                    )
                     DropdownMenuItem(text = { Text(stringResource(R.string.m_keyboard)) }, leadingIcon = { Icon(Icons.Rounded.Keyboard, null) },
                         enabled = running, onClick = {
                             menu = false

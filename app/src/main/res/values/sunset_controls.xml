@@ -42,5 +42,10 @@
     <string name="m_resize_screen">Resize screen</string>
     <string name="m_resize_done">Done resizing</string>
     <string name="m_resize_reset">Reset screen size</string>
+    <string name="fp_posture">Foldable posture</string>
+    <string name="fp_flat">Flat</string>
+    <string name="fp_flex">Flex</string>
+    <string name="fp_closed">Closed</string>
+    <string name="fp_resize_locked">Screen resize is not available while a foldable posture is active</string>
     <string name="vi_resize_hint">Drag a corner of the screen to resize it. Open the menu and tap Done resizing when finished.</string>
 </resources>
