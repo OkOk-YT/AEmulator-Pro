@@ -189,9 +189,46 @@ class TreeFixer(
         if (n > 0) log("oat files write-protected: $n")
     }
 
+    private fun applyRootMethod() {
+        val method = img.settings.rootMethod.trim().lowercase()
+        if (method.isEmpty()) return
+        fun managerOf(name: String): String? {
+            val n = name.lowercase()
+            return when {
+                "magisk" in n -> "magisk"
+                "supersu" in n || "daemonsu" in n -> "supersu"
+                "superuser" in n -> "chainsdd"
+                else -> null
+            }
+        }
+        var removed = 0
+        var foundMatching = false
+        val dirs = listOf("system/app", "system/priv-app", "system/xbin", "system/bin", "vendor/app", "vendor/priv-app", "vendor/bin", "vendor/xbin", "data/app")
+        for (rel in dirs) {
+            val dir = File(root, rel)
+            if (!dir.isDirectory) continue
+            dir.listFiles()?.forEach { f ->
+                val mgr = managerOf(f.name)
+                val isSu = f.name.equals("su", ignoreCase = true)
+                if (mgr != null && mgr == method) foundMatching = true
+                val drop = when {
+                    method == "none" -> mgr != null || isSu
+                    mgr != null && mgr != method -> true
+                    else -> false
+                }
+                if (drop && runCatching { if (f.isDirectory && !runCatching { isSymlinkFile(f) }.getOrDefault(false)) f.deleteRecursively() else f.delete() }.getOrDefault(false)) removed++
+            }
+        }
+        if (removed > 0) log("root: method $method, removed $removed non-matching manager/su file(s) from the firmware")
+        else if (method != "none" && !foundMatching) log("root: method $method selected, but no matching manager files are present in this firmware (no manager is bundled); su left as-is")
+    }
+
+    private fun isSymlinkFile(f: File): Boolean = runCatching { java.nio.file.Files.isSymbolicLink(f.toPath()) }.getOrDefault(false)
+
     fun fixup(owners: Boolean = true) {
         if (owners) seedOwners()
         installEngineFiles()
+        applyRootMethod()
         installSensorHal()
         File(root, "system/framework/aemu-setup.jar").let { dst ->
             dst.parentFile?.mkdirs()

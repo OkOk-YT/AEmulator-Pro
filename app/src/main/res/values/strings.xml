@@ -166,6 +166,7 @@
     <string name="m_install_apk_done_desc">The app is now installed in the guest.</string>
     <string name="m_install_apk_failed">Installation failed</string>
     <string name="m_install_apk_failed_desc">The package manager could not install this APK.</string>
+    <string name="m_install_apk_staged">APK staged — it will be installed on the next VM start</string>
     <string name="m_launch_activity">Activity launcher</string>
     <string name="m_launch_activity_component">Component</string>
     <string name="m_launch_activity_hint">Search packages</string>
@@ -444,6 +445,31 @@
     <string name="vs_spoof_gpu_sub">Reported to the guest as the graphics model.</string>
     <string name="vs_spoof_storage">Spoof storage size (GB)</string>
     <string name="vs_spoof_storage_sub">Reported to the guest as the total storage in GB.</string>
+    <string name="vs_spoof_ddr">Spoof RAM chip (DDR)</string>
+    <string name="vs_spoof_ddr_sub">Reported as ro.boot.hardware.ddr, e.g. LPDDR4X or LPDDR5.</string>
+    <string name="vs_spoof_ufs">Spoof storage chip (UFS)</string>
+    <string name="vs_spoof_ufs_sub">Reported as ro.boot.hardware.ufs, e.g. UFS3.1.</string>
+    <string name="vs_spoof_treble">Spoof Project Treble</string>
+    <string name="vs_spoof_treble_sub">Report ro.treble.enabled=true and the matching VNDK version (Android 8.1+).</string>
+    <string name="vs_spoof_sar">Spoof system-as-root</string>
+    <string name="vs_spoof_sar_sub">Report ro.build.system_root_image=true (Android 8.1+).</string>
+    <string name="vs_sdcard">SD card</string>
+    <string name="vs_sdcard_size">SD card size (GB)</string>
+    <string name="vs_sdcard_size_sub">Reported size; with .img backing a sparse image of this size is created.</string>
+    <string name="vs_sdcard_brand">SD card brand</string>
+    <string name="vs_sdcard_brand_sub">e.g. SanDisk, Samsung, Kingston.</string>
+    <string name="vs_sdcard_type">SD card type</string>
+    <string name="vs_sdcard_type_sub">e.g. microSDXC, microSDHC, SDUC.</string>
+    <string name="vs_sdcard_folder">SD card folder</string>
+    <string name="vs_sdcard_folder_sub">Host folder used for the SD card contents. Empty = automatic folder.</string>
+    <string name="vs_sdcard_image">SD card image (.img)</string>
+    <string name="vs_sdcard_image_sub">Optional .img backing file on the host (created sparse at the size above). Empty = folder only.</string>
+    <string name="vs_root_method">Root method</string>
+    <string name="vs_root_default">Firmware default</string>
+    <string name="vs_root_none">None</string>
+    <string name="vs_root_magisk">Magisk</string>
+    <string name="vs_root_supersu">SuperSU (4.3-7.1)</string>
+    <string name="vs_root_chainsdd">ChainsDD Superuser (1.5-4.2)</string>
     <string name="vs_dual_sim">Dual SIM</string>
     <string name="vs_dual_sim_sub">A second fake SIM card. Only firmware built for two SIMs uses it (many Samsung and MediaTek ones). Applies at the next start.</string>
     <string name="vs_fixed_2x">Android 2.x uses a fixed 480×800 screen at 240 dpi.</string>

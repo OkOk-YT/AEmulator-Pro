@@ -237,6 +237,8 @@ fun SettingsSheet(img: GuestImage, onDismiss: () -> Unit, onSave: (VmSettings, S
             if (img.api >= 34) Toggle(stringResource(R.string.vs_art_boot_image), stringResource(R.string.vs_art_boot_image_sub), s.useArtBootImage) { s = s.copy(useArtBootImage = it) }
             if (img.api >= 34) Toggle(stringResource(R.string.vs_no_watchdog), stringResource(R.string.vs_no_watchdog_sub), s.disableWatchdog) { s = s.copy(disableWatchdog = it) }
             if (img.api in 29..33) Toggle(stringResource(R.string.vs_skip_perm_wait), stringResource(R.string.vs_skip_perm_wait_sub), s.skipPermissionWait) { s = s.copy(skipPermissionWait = it) }
+            if (img.api >= 27) Toggle(stringResource(R.string.vs_spoof_treble), stringResource(R.string.vs_spoof_treble_sub), s.spoofTreble) { s = s.copy(spoofTreble = it) }
+            if (img.api >= 27) Toggle(stringResource(R.string.vs_spoof_sar), stringResource(R.string.vs_spoof_sar_sub), s.spoofSystemAsRoot) { s = s.copy(spoofSystemAsRoot = it) }
             if (wifiOffered) {
                 Toggle(stringResource(R.string.vs_wifi), stringResource(R.string.vs_wifi_sub), s.wifi) { s = s.copy(wifi = it) }
                 if (s.wifi) WifiFields(s) { s = it }
@@ -344,6 +346,32 @@ fun SettingsSheet(img: GuestImage, onDismiss: () -> Unit, onSave: (VmSettings, S
                 supportingText = stringResource(R.string.vs_spoof_storage_sub),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 sanitize = { it.filter(Char::isDigit).take(4) }) { s = s.copy(spoofStorageGb = it) }
+            EditableSetting(stringResource(R.string.vs_spoof_ddr), s.spoofDdr,
+                supportingText = stringResource(R.string.vs_spoof_ddr_sub),
+                sanitize = { VmSettings.cleanToken(it, 64) }) { s = s.copy(spoofDdr = it) }
+            EditableSetting(stringResource(R.string.vs_spoof_ufs), s.spoofUfs,
+                supportingText = stringResource(R.string.vs_spoof_ufs_sub),
+                sanitize = { VmSettings.cleanToken(it, 64) }) { s = s.copy(spoofUfs = it) }
+            RootMethodPicker(s.rootMethod) { s = s.copy(rootMethod = it) }
+
+            Spacer(Modifier.height(8.dp))
+            Text(stringResource(R.string.vs_sdcard), style = MaterialTheme.typography.titleMedium)
+            EditableSetting(stringResource(R.string.vs_sdcard_size), s.sdcardSizeGb,
+                supportingText = stringResource(R.string.vs_sdcard_size_sub),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                sanitize = { it.filter(Char::isDigit).take(4) }) { s = s.copy(sdcardSizeGb = it) }
+            EditableSetting(stringResource(R.string.vs_sdcard_brand), s.sdcardBrand,
+                supportingText = stringResource(R.string.vs_sdcard_brand_sub),
+                sanitize = { VmSettings.cleanToken(it, 32) }) { s = s.copy(sdcardBrand = it) }
+            EditableSetting(stringResource(R.string.vs_sdcard_type), s.sdcardType,
+                supportingText = stringResource(R.string.vs_sdcard_type_sub),
+                sanitize = { VmSettings.cleanToken(it, 32) }) { s = s.copy(sdcardType = it) }
+            EditableSetting(stringResource(R.string.vs_sdcard_folder), s.sdcardFolder,
+                supportingText = stringResource(R.string.vs_sdcard_folder_sub),
+                sanitize = { VmSettings.cleanText(it, 512) }) { s = s.copy(sdcardFolder = it) }
+            EditableSetting(stringResource(R.string.vs_sdcard_image), s.sdcardImage,
+                supportingText = stringResource(R.string.vs_sdcard_image_sub),
+                sanitize = { VmSettings.cleanText(it, 512) }) { s = s.copy(sdcardImage = it) }
 
             Spacer(Modifier.height(8.dp))
             Text(stringResource(R.string.vs_advanced), style = MaterialTheme.typography.titleMedium)
@@ -493,6 +521,31 @@ private fun MemoryModePicker(mode: MemoryMode, set: (MemoryMode) -> Unit) {
                 DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
                     MemoryMode.entries.forEach { m ->
                         DropdownMenuItem(text = { Text(stringResource(label(m))) }, onClick = { open = false; set(m) })
+                    }
+                }
+            }
+        },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
+
+
+@Composable
+private fun RootMethodPicker(method: String, set: (String) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    val labels = listOf(R.string.vs_root_default, R.string.vs_root_none, R.string.vs_root_magisk, R.string.vs_root_supersu, R.string.vs_root_chainsdd)
+        .map { stringResource(it) }
+    val current = VmSettings.ROOT_METHODS.indexOf(VmSettings.cleanRootMethod(method)).coerceAtLeast(0)
+    ListItem(
+        headlineContent = { Text(stringResource(R.string.vs_root_method)) },
+        supportingContent = { Text(labels[current]) },
+        trailingContent = {
+            Box {
+                TextButton(onClick = { open = true }) { Text(labels[current]) }
+                DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                    labels.forEachIndexed { i, label ->
+                        DropdownMenuItem(text = { Text(label) }, onClick = { open = false; set(VmSettings.ROOT_METHODS[i]) })
                     }
                 }
             }

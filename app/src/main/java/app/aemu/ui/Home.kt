@@ -34,6 +34,7 @@ import androidx.compose.material.icons.rounded.CreateNewFolder
 import androidx.compose.material.icons.rounded.FileOpen
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.InstallMobile
 import androidx.compose.material.icons.rounded.Inventory2
 import androidx.compose.material.icons.rounded.List
 import androidx.compose.material.icons.rounded.MoreVert
@@ -95,6 +96,7 @@ fun MachineCard(
     onReset: () -> Unit,
     onDelete: () -> Unit,
     onMoveToFolder: (() -> Unit)? = null,
+    onInstallApk: (() -> Unit)? = null,
     isPinned: Boolean = false,
     onTogglePin: () -> Unit = {},
     active: Boolean = false,
@@ -131,6 +133,8 @@ fun MachineCard(
                         onClick = { menu = false; onTogglePin() })
                     if (onMoveToFolder != null) DropdownMenuItem(text = { Text(stringResource(R.string.folder_move)) }, leadingIcon = { Icon(Icons.Rounded.FolderOpen, null) },
                         onClick = { menu = false; onMoveToFolder() })
+                    if (onInstallApk != null) DropdownMenuItem(text = { Text(stringResource(R.string.m_install_apk)) }, leadingIcon = { Icon(Icons.Rounded.InstallMobile, null) },
+                        onClick = { menu = false; onInstallApk() })
                     HorizontalDivider()
                     DropdownMenuItem(text = { Text(stringResource(R.string.reset_data)) }, leadingIcon = { Icon(Icons.Rounded.RestartAlt, null) },
                         onClick = { menu = false; onReset() })

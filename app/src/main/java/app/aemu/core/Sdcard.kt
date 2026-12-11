@@ -16,6 +16,7 @@ object Sdcard {
 
     fun setup(ctx: Context, paths: VmPaths, img: GuestImage, log: (String) -> Unit): File? {
         val d = choose(ctx, img, log) ?: return null
+        setupImageBacking(paths, img, d, log)
         LAYOUT.forEach { File(d, it).mkdirs() }
         
         
@@ -34,6 +35,12 @@ object Sdcard {
         for (rel in all + listOf("storage/self/primary", "mnt/user/0/primary")) placeholder(File(paths.root, rel))
         for (rel in listOf("mnt/asec", "mnt/obb", "mnt/secure/asec")) File(paths.root, rel).mkdirs()
         runCatching { File(paths.bin, "sdcard.path").writeText(d.absolutePath + "\n") }
+        runCatching {
+            val s = img.settings
+            if (s.sdcardBrand.isNotBlank()) File(paths.bin, "sdcard.brand").writeText(s.sdcardBrand.trim() + "\n")
+            if (s.sdcardType.isNotBlank()) File(paths.bin, "sdcard.type").writeText(s.sdcardType.trim() + "\n")
+            if (s.sdcardSizeGb.isNotBlank()) File(paths.bin, "sdcard.size_gb").writeText(s.sdcardSizeGb.trim() + "\n")
+        }
         log("sdcard: ${d.absolutePath} → guest sees ${img.sdcardPath}")
         return d
     }
@@ -44,7 +51,35 @@ object Sdcard {
     fun hostDir(paths: VmPaths): File? =
         runCatching { File(File(paths.bin, "sdcard.path").readText().trim()) }.getOrNull()?.takeIf { it.isDirectory }
 
+    private fun setupImageBacking(paths: VmPaths, img: GuestImage, contents: File, log: (String) -> Unit): File? {
+        val p = img.settings.sdcardImage.trim()
+        if (p.isEmpty()) return null
+        val f = File(p)
+        val gb = img.settings.sdcardSizeGb.toIntOrNull() ?: 0
+        return runCatching {
+            f.parentFile?.mkdirs()
+            if (!f.exists()) f.createNewFile()
+            require(f.isFile) { "not a file" }
+            if (gb > 0) {
+                val want = gb.toLong() * 1024 * 1024 * 1024
+                if (f.length() < want) java.io.RandomAccessFile(f, "rw").use { it.setLength(want) }
+            }
+            File(paths.bin, "sdcard.img.path").writeText(f.absolutePath + "\n")
+            log("sdcard: .img backing ${f.absolutePath} (${if (gb > 0) "$gb GB reserved" else "${f.length()} bytes"}); contents exposed from ${contents.absolutePath} (the image itself is not loop-mounted in-process, the folder beside it is what the guest sees)")
+            f
+        }.getOrElse { e ->
+            log("sdcard: .img backing $p unavailable (${e.message}), using folder only")
+            null
+        }
+    }
+
     private fun choose(ctx: Context, img: GuestImage, log: (String) -> Unit): File? {
+        val customFolder = img.settings.sdcardFolder.trim()
+        if (customFolder.isNotEmpty()) {
+            val cf = File(customFolder)
+            if (writable(cf)) return cf
+            log("sdcard: custom folder $customFolder not writable, trying automatic locations")
+        }
         val safe = img.name.replace(Regex("[^\\p{L}\\p{N} ._-]"), "_").take(40).ifBlank { img.id }
         val tries = ArrayList<File>()
         runCatching {

@@ -8,12 +8,15 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Comparator;
+import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
-import org.junit.Rule;
+import org.junit.After;
+import org.junit.Before;
 import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 
 import net.lingala.zip4j.model.ZipParameters;
 import net.lingala.zip4j.model.enums.AesKeyStrength;
@@ -22,10 +25,31 @@ import net.lingala.zip4j.model.enums.EncryptionMethod;
 
 
 public class EncryptedZipTest {
-    @Rule public TemporaryFolder tmp = new TemporaryFolder();
+    // Not JUnit's TemporaryFolder: Gradle test workers on Windows may not inherit
+    // TEMP/TMP, making java.io.tmpdir fall back to C:\WINDOWS (not writable).
+    private File root;
+
+    @Before public void createRoot() throws IOException {
+        Path parent = Path.of(System.getProperty("user.dir"), "build", "test-tmp");
+        Files.createDirectories(parent);
+        root = Files.createTempDirectory(parent, "EncryptedZipTest-").toFile();
+    }
+
+    @After public void deleteRoot() throws IOException {
+        if (root == null) return;
+        try (Stream<Path> walk = Files.walk(root.toPath())) {
+            walk.sorted(Comparator.reverseOrder()).forEach(p -> p.toFile().delete());
+        }
+    }
+
+    private File newFolder(String name) throws IOException {
+        File dir = new File(root, name);
+        Files.createDirectories(dir.toPath());
+        return dir;
+    }
 
     private File plainZip() throws IOException {
-        File zip = tmp.newFile("plain.zip");
+        File zip = new File(root, "plain.zip");
         try (ZipOutputStream zos = new ZipOutputStream(new FileOutputStream(zip))) {
             zos.putNextEntry(new ZipEntry("system.img"));
             zos.write("hello firmware".getBytes(StandardCharsets.UTF_8));
@@ -35,9 +59,9 @@ public class EncryptedZipTest {
     }
 
     private File encryptedZip(String name, EncryptionMethod method) throws Exception {
-        File img = tmp.newFile("system.img");
+        File img = new File(root, "system.img");
         Files.write(img.toPath(), "hello firmware".getBytes(StandardCharsets.UTF_8));
-        File zip = new File(tmp.getRoot(), name);
+        File zip = new File(root, name);
         ZipParameters params = new ZipParameters();
         params.setEncryptFiles(true);
         params.setEncryptionMethod(method);
@@ -49,7 +73,7 @@ public class EncryptedZipTest {
     }
 
     @Test public void plainZipStillExtracts() throws Exception {
-        File out = tmp.newFolder("out-plain");
+        File out = newFolder("out-plain");
         FirmwareToolset.Pkg.unzip(plainZip(), out);
         assertEquals("hello firmware",
             new String(Files.readAllBytes(new File(out, "system.img").toPath()), StandardCharsets.UTF_8));
@@ -64,7 +88,7 @@ public class EncryptedZipTest {
     }
 
     private void assertEncryptedRejected(File zip, String outName) throws Exception {
-        File out = tmp.newFolder(outName);
+        File out = newFolder(outName);
         try {
             FirmwareToolset.Pkg.unzip(zip, out);
             fail("encrypted ZIP should be rejected");

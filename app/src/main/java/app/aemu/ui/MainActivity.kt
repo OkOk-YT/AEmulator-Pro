@@ -134,6 +134,7 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.rounded.FolderOpen
+import androidx.compose.material.icons.rounded.InstallMobile
 import androidx.compose.material.icons.rounded.CreateNewFolder
 import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material.icons.rounded.MoreVert
@@ -284,6 +285,41 @@ fun Library(model: LibraryModel) {
     fun togglePin(id: String) = commitPinned(pinned.toggle(id))
 
     val scope = rememberCoroutineScope()
+    var pendingInstallImg by remember { mutableStateOf<GuestImage?>(null) }
+    val pickApkFor = rememberSingleFilePicker { uri ->
+        val target = pendingInstallImg; pendingInstallImg = null
+        if (uri != null && target != null) {
+            // Always stage the APK into the guest first: if the VM is running but its
+            // VmActivity is not alive to receive the install broadcast, the staged copy
+            // is installed on the next boot by GuestVm.installPendingApk().
+            scope.launch(Dispatchers.IO) {
+                val staged = runCatching {
+                    val apk = java.io.File(app.aemu.core.VmPaths(ctx, target.id).root, app.aemu.core.GuestVm.STAGED_PKG_PATH.removePrefix("/"))
+                    apk.parentFile?.mkdirs()
+                    val input = ctx.contentResolver.openInputStream(uri) ?: throw Exception("open failed")
+                    input.use { i -> java.io.FileOutputStream(apk).use { o -> i.copyTo(o) } }
+                    runCatching { android.system.Os.chmod(apk.absolutePath, "644".toInt(8)) }
+                    apk
+                }.getOrNull()
+                withContext(Dispatchers.Main) {
+                    when {
+                        staged == null -> android.widget.Toast.makeText(ctx, R.string.m_install_apk_failed, android.widget.Toast.LENGTH_LONG).show()
+                        target.id in activeVmIds -> {
+                            ctx.sendBroadcast(android.content.Intent(VmActivity.ACTION_INSTALL_APK).setPackage(ctx.packageName)
+                                .putExtra(VmActivity.EXTRA_INSTALL_APK, uri.toString())
+                                .addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION))
+                            android.widget.Toast.makeText(ctx, R.string.m_install_apk_start, android.widget.Toast.LENGTH_SHORT).show()
+                        }
+                        else -> android.widget.Toast.makeText(ctx, R.string.m_install_apk_staged, android.widget.Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
+        }
+    }
+    fun onInstallApkMenu(img: GuestImage) {
+        pendingInstallImg = img
+        pickApkFor.launch(arrayOf("application/vnd.android.package-archive", "application/octet-stream", "*/*"))
+    }
     var updateState by remember { mutableStateOf<UpdateState>(UpdateState.Idle) }
     var downloadJob by remember { mutableStateOf<Job?>(null) }
 
@@ -424,6 +460,7 @@ fun Library(model: LibraryModel) {
                                             onReset = { resetFor = img },
                                             onDelete = { deleteFor = img },
                                             onMoveToFolder = { moveFor = img },
+                                            onInstallApk = { onInstallApkMenu(img) },
                                             isPinned = pinned.isPinned(img.id),
                                             onTogglePin = { togglePin(img.id) },
                                         )
@@ -446,6 +483,9 @@ fun Library(model: LibraryModel) {
                                     onSettings = { settingsFor = it },
                                     onRename = { renameFor = it },
                                     onDelete = { deleteFor = it },
+                                    onMoveToFolder = { moveFor = it },
+                                    onNewFolder = { openNewFolder(it.id) },
+                                    onInstallApk = { onInstallApkMenu(it) },
                                 )
                             } else {
                                 val listState = rememberLazyListState()
@@ -495,6 +535,7 @@ fun Library(model: LibraryModel) {
                                                         onDelete = { deleteFor = img },
                                                         onMoveToFolder = { moveFor = img },
                                                         onNewFolder = { openNewFolder(img.id) },
+                                                        onInstallApk = { onInstallApkMenu(img) },
                                                         baseName = images.firstOrNull { it.id == img.baseId }?.name,
                                                         active = img.id in activeVmIds,
                                                         isPinned = pinned.isPinned(img.id),
@@ -619,7 +660,7 @@ fun Library(model: LibraryModel) {
     if (!newHome && addMenu) AddSheet(images, onDismiss = { addMenu = false },
         onImport = { addMenu = false; pick.launch(arrayOf("*/*")) },
         onContainer = { addMenu = false; containerFrom = it },
-        onNewFolder = if (view3d) null else ({ addMenu = false; openNewFolder() }))
+        onNewFolder = { addMenu = false; openNewFolder() })
     if (newHome && library) LibrarySheet(images.filter { it.baseId.isEmpty() }, onDismiss = { library = false },
         onImportFile = { library = false; pick.launch(arrayOf("*/*")) },
         onImportFolder = { f -> library = false; model.import(android.net.Uri.fromFile(f)) },
@@ -955,7 +996,7 @@ private fun ImportDialog(s: ImportState, onCancel: () -> Unit, onDismiss: () -> 
 
 @Composable
 @OptIn(ExperimentalFoundationApi::class)
-private fun ImageCard(img: GuestImage, onStart: () -> Unit, onSettings: () -> Unit, onRename: () -> Unit, onDelete: () -> Unit, onMoveToFolder: () -> Unit, onNewFolder: (String) -> Unit, baseName: String? = null, active: Boolean = false, modifier: Modifier = Modifier, isPinned: Boolean = false, onTogglePin: () -> Unit = {}) {
+private fun ImageCard(img: GuestImage, onStart: () -> Unit, onSettings: () -> Unit, onRename: () -> Unit, onDelete: () -> Unit, onMoveToFolder: () -> Unit, onNewFolder: (String) -> Unit, baseName: String? = null, active: Boolean = false, modifier: Modifier = Modifier, isPinned: Boolean = false, onTogglePin: () -> Unit = {}, onInstallApk: () -> Unit = {}) {
     val ctx = LocalContext.current
     var moreOpen by remember { mutableStateOf(false) }
     val lowPowerLabel = stringResource(R.string.lpm_start)
@@ -1011,6 +1052,9 @@ private fun ImageCard(img: GuestImage, onStart: () -> Unit, onSettings: () -> Un
                         DropdownMenuItem(text = { Text(stringResource(R.string.vm_more_folder)) },
                             leadingIcon = { Icon(Icons.Rounded.CreateNewFolder, null) },
                             onClick = { moreOpen = false; onNewFolder(img.id) })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.m_install_apk)) },
+                            leadingIcon = { Icon(Icons.Rounded.InstallMobile, null) },
+                            onClick = { moreOpen = false; onInstallApk() })
                         DropdownMenuItem(text = { Text(stringResource(if (isPinned) R.string.unpin else R.string.pin)) },
                             leadingIcon = { Icon(Icons.Rounded.PushPin, null) },
                             onClick = { moreOpen = false; onTogglePin() })
