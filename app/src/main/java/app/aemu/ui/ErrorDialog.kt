@@ -84,6 +84,11 @@ fun ErrorDialog(
                         textAlign = TextAlign.Start
                     )
                 }
+                if (onRetry != null && !logText.isNullOrEmpty()) {
+                    TextButton(onClick = { showLog = !showLog }) {
+                        Text(stringResource(if (showLog) R.string.close else R.string.log))
+                    }
+                }
                 if (!logText.isNullOrEmpty() && showLog) {
                     Spacer(Modifier.height(10.dp))
                     Surface(

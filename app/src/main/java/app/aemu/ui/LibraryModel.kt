@@ -30,6 +30,7 @@ data class ImportState(
     val done: GuestImage? = null,
     
     val choice: PartitionPrompt? = null,
+    val canRetry: Boolean = false,
 )
 
 class LibraryModel(app: Application) : AndroidViewModel(app) {
@@ -38,6 +39,13 @@ class LibraryModel(app: Application) : AndroidViewModel(app) {
     private val _import = MutableStateFlow(ImportState())
     val import: StateFlow<ImportState> = _import
     private var importer: Importer? = null
+    private data class ImportRequest(val uris: List<Uri>, val deleteWhenDone: Boolean)
+    private var lastImport: ImportRequest? = null
+
+    fun retryImport() {
+        if (!_import.value.canRetry || _import.value.active) return
+        lastImport?.let { import(it.uris, it.deleteWhenDone) }
+    }
     
     @Volatile private var pendingChoice: java.util.concurrent.CompletableFuture<Int>? = null
     
@@ -63,7 +71,9 @@ class LibraryModel(app: Application) : AndroidViewModel(app) {
     fun import(uris: List<Uri>, deleteWhenDone: Boolean = false) {
         if (uris.isEmpty() || _import.value.active) return
         val ctx = getApplication<Application>()
-        val names = uris.map { displayName(it) }
+        val request = ImportRequest(uris.toList(), deleteWhenDone)
+        lastImport = request
+        val names = request.uris.map { displayName(it) }
         _import.value = ImportState(active = true, file = names.joinToString(", "), step = lctx.getString(R.string.import_start))
         viewModelScope.launch(Dispatchers.IO) {
             val log = ArrayList<String>()
@@ -72,9 +82,8 @@ class LibraryModel(app: Application) : AndroidViewModel(app) {
                 log = { s -> log.add(s); _import.value = _import.value.copy(log = log.takeLast(50)) })
             imp.chooser = PartitionChooser { prompt -> ask(prompt) }
             importer = imp
-            try {
-                
-                val raw = imp.importAll(uris.zip(names) { u, n -> Importer.Source(u, n) })
+            val result = try {
+                val raw = imp.importAll(request.uris.zip(names) { u, n -> Importer.Source(u, n) })
                 val d = app.aemu.AppPrefs.defaults(ctx)
                 
                 val img = if (names.any { it.endsWith(".aessvm", true) }) raw else raw.copy(settings = raw.settings.copy(gpu = d.gpu, jit = d.jit && !(raw.arch.foreign.let { it && raw.arch != app.aemu.core.GuestArch.ARM }), netProxy = d.netProxy,
@@ -83,14 +92,15 @@ class LibraryModel(app: Application) : AndroidViewModel(app) {
                     mouseKeyboard = d.mouseKeyboard, keypad = d.keypad,
                     keepScreenOn = d.keepScreenOn, showLed = d.showLed))
                 if (img != raw) ImageStore.save(ctx, img)
-                _import.value = _import.value.copy(active = false, done = img, step = lctx.getString(R.string.import_ready), progress = 1f)
-                if (deleteWhenDone) uris.forEach { u -> if (u.scheme == "file") u.path?.let { java.io.File(it).delete() } }
+                if (request.deleteWhenDone) request.uris.forEach { u -> if (u.scheme == "file") u.path?.let { java.io.File(it).delete() } }
+                _import.value.copy(active = false, done = img, step = lctx.getString(R.string.import_ready), progress = 1f)
             } catch (t: Throwable) {
-                _import.value = _import.value.copy(active = false, error = failureText(t))
+                _import.value.copy(active = false, error = failureText(t), canRetry = !imp.cancelled && t.message != "cancelled")
             } finally {
                 importer = null
                 refresh()
             }
+            _import.value = result
         }
     }
 
@@ -144,7 +154,7 @@ class LibraryModel(app: Application) : AndroidViewModel(app) {
             refresh()
         }
     }
-    fun dismissImport() { _import.value = ImportState() }
+    fun dismissImport() { lastImport = null; _import.value = ImportState() }
 
     fun delete(img: GuestImage) {
         viewModelScope.launch(Dispatchers.IO) {
