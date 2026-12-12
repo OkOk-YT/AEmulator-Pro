@@ -1,6 +1,6 @@
-/* AEmulator Sunset, 2026-10-03. GPL-3.0.
- * Independently written legacy sensor HAL ABI / transport; ARM32 Android 2.3-7.1.
- * No vendor sensor drivers; only hardware advertised by the host bridge. */
+
+
+
 #include <stdint.h>
 #include <stddef.h>
 #include <stdlib.h>

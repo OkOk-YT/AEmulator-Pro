@@ -62,9 +62,9 @@ typedef uint32_t u32;
 #define BR_DEAD_BINDER 0x8008720fu
 #define BR_CLEAR_DEATH_NOTIFICATION_DONE 0x80087210u
 #define BR_FAILED_REPLY 0x00007211u
-#define BR_FROZEN_BINDER 0x80107215u                /* _IOR('r', 21, struct binder_frozen_state_info { u64 cookie; u32 is_frozen; u32 reserved; }) = 16 bytes.
-                                                     * The 12-byte "packed" size (0x800c7215) is rejected by the guest libbinder as BAD COMMAND,
-                                                     * which then aborts system_server/audioserver in joinThreadPool. */
+#define BR_FROZEN_BINDER 0x80107215u
+
+
 #define BR_CLEAR_FREEZE_NOTIFICATION_DONE 0x80087216u
 
 #define T_BINDER 0x73622a85u

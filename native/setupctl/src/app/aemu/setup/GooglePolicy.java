@@ -1,4 +1,4 @@
-/* AEmulator Sunset addition, 2026-10-03. GPL-3.0. */
+
 package app.aemu.setup;
 
 public final class GooglePolicy {
