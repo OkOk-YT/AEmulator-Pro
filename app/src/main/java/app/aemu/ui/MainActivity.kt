@@ -1052,9 +1052,6 @@ private fun ImageCard(img: GuestImage, onStart: () -> Unit, onSettings: () -> Un
                         DropdownMenuItem(text = { Text(stringResource(R.string.vm_more_folder)) },
                             leadingIcon = { Icon(Icons.Rounded.CreateNewFolder, null) },
                             onClick = { moreOpen = false; onNewFolder(img.id) })
-                        DropdownMenuItem(text = { Text(stringResource(R.string.m_install_apk)) },
-                            leadingIcon = { Icon(Icons.Rounded.InstallMobile, null) },
-                            onClick = { moreOpen = false; onInstallApk() })
                         DropdownMenuItem(text = { Text(stringResource(if (isPinned) R.string.unpin else R.string.pin)) },
                             leadingIcon = { Icon(Icons.Rounded.PushPin, null) },
                             onClick = { moreOpen = false; onTogglePin() })

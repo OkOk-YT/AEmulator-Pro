@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 0 737 1463">
+<defs>
+  <linearGradient id="rail" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#101011"/><stop offset="0.00633" stop-color="#86888C"/><stop offset="0.01898" stop-color="#2B2B2D"/><stop offset="0.03585" stop-color="#1D1D1F"/><stop offset="0.04428" stop-color="#101011"/><stop offset="0.08224" stop-color="#2B2B2D"/><stop offset=".5" stop-color="#2B2B2D"/><stop offset="0.91776" stop-color="#2B2B2D"/><stop offset="0.95572" stop-color="#101011"/><stop offset="0.96415" stop-color="#1D1D1F"/><stop offset="0.98102" stop-color="#2B2B2D"/><stop offset="0.99367" stop-color="#86888C"/><stop offset="1" stop-color="#101011"/></linearGradient>
+  <linearGradient id="vert" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".26"/>
+  <stop offset=".045" stop-color="#fff" stop-opacity="0"/>
+  <stop offset=".955" stop-color="#000" stop-opacity="0"/>
+  <stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
+  <linearGradient id="shn" x1="0" y1="0" x2=".72" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".13"/>
+  <stop offset=".33" stop-color="#fff" stop-opacity=".02"/>
+  <stop offset=".34" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <mask id="hole">
+    <rect x="0" y="0" width="709" height="1463" rx="92" fill="#fff"/>
+    <rect x="29.9" y="28.1" width="649.3" height="1406.8" rx="62.1" fill="#000"/>
+  </mask>
+  <clipPath id="scr"><rect x="29.9" y="28.1" width="649.3" height="1406.8" rx="62.1"/></clipPath>
+  <linearGradient id="creaseV" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".4" stop-color="#000" stop-opacity=".09"/><stop offset=".5" stop-color="#fff" stop-opacity=".12"/><stop offset=".6" stop-color="#000" stop-opacity=".09"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
+  <linearGradient id="creaseH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".4" stop-color="#000" stop-opacity=".09"/><stop offset=".5" stop-color="#fff" stop-opacity=".12"/><stop offset=".6" stop-color="#000" stop-opacity=".09"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
+</defs>
+<g fill="#232325"><rect x="707" y="386" width="12" height="178" rx="6"/><rect x="707" y="582" width="12" height="92" rx="6"/></g>
+<g mask="url(#hole)">
+  <rect x="0" y="0" width="709" height="1463" rx="92" fill="url(#rail)"/>
+  <rect x="0" y="0" width="709" height="1463" rx="92" fill="url(#vert)"/>
+  <g fill="#000" opacity=".17"></g>
+  <rect x="85" y="1457" width="135" height="6" fill="#000" opacity=".22"/>
+  <rect x="1.6" y="1.6" width="705.8" height="1459.8" rx="90.4" fill="none" stroke="#fff" stroke-opacity=".34" stroke-width="3.2"/>
+  
+</g>
+<rect x="31.9" y="30.1" width="645.3" height="1402.8" rx="60.1" fill="none" stroke="#000" stroke-opacity="0.55" stroke-width="4"/>
+<circle cx="354.5" cy="69.1" r="18" fill="#000"/>
+<circle cx="354.5" cy="69.1" r="10.8" fill="#0B1626"/>
+<circle cx="354.5" cy="69.1" r="4.7" fill="#1B2C46" opacity=".9"/>
+
+
+
+</svg>

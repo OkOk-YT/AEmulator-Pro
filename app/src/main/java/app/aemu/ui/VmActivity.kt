@@ -564,7 +564,7 @@ open class VmActivity : ComponentActivity() {
 
         registerShell()
         val needed = buildList {
-            if (s.camera && vm.cameraSupported &&
+            if (s.camera && s.cameraSource == app.aemu.core.CamConfig.PHONE && vm.cameraSupported &&
                 checkSelfPermission(android.Manifest.permission.CAMERA) != android.content.pm.PackageManager.PERMISSION_GRANTED)
                 add(android.Manifest.permission.CAMERA)
             if (s.microphone && vm.microphoneSupported &&
@@ -1642,8 +1642,6 @@ open class VmActivity : ComponentActivity() {
                         enabled = running && vm.img.api >= 17, onClick = { menu = false; dialog = Dlg.WEA })   
                     DropdownMenuItem(text = { Text(stringResource(R.string.m_battery)) }, leadingIcon = { Icon(Icons.Rounded.BatteryStd, null) },
                         enabled = running, onClick = { menu = false; dialog = Dlg.BATTERY })
-                    DropdownMenuItem(text = { Text(stringResource(R.string.m_install_apk)) }, leadingIcon = { Icon(Icons.Rounded.InstallMobile, null) },
-                        enabled = running, onClick = { menu = false; pickApk.launch(arrayOf("application/vnd.android.package-archive", "application/octet-stream", "*/*")) })
                     DropdownMenuItem(text = { Text(stringResource(R.string.m_launch_activity)) }, leadingIcon = { Icon(Icons.Rounded.Code, null) },
                         enabled = running, onClick = { menu = false; activityLauncher = true })
                     DropdownMenuItem(text = { Text(stringResource(R.string.m_device)) }, leadingIcon = { Icon(Icons.Rounded.Tune, null) },

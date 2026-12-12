@@ -175,7 +175,8 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
     val mouseKeyboardSupported get() = VirtualInputPolicy.mouseKeyboardSupported(engine, img.arch, recoveryMode, nativeUi, LegacyFirmware.isPreRelease(img.release))
     val mouseKeyboardActive get() = settings.mouseKeyboard && mouseKeyboardSupported
     val cameraSupported get() = engine == Engine.KK && img.api in 14..25 && !recoveryMode && !nativeUi
-    private val camera = HostCameraBridge(ctx, paths, { settings.camera && cameraSupported }, ::log)
+    private val camConfig = CamConfig.from(settings)
+    private val camera = HostCameraBridge(ctx, paths, { settings.camera && cameraSupported }, camConfig, ::log)
     fun cameraVisible(visible: Boolean) { camera.visible(visible) }
     
     val microphoneSupported get() = engine == Engine.KK && img.api in 14..25 && !recoveryMode && !nativeUi
@@ -207,7 +208,7 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
     
     val mic = AudioIn(ctx, paths.root, ::log)
     
-    val cameraFeed = CameraFeed(ctx, paths, ::log)
+    val cameraFeed = CameraFeed(ctx, paths, camConfig, ::log)
     @Volatile private var lmk: GuestLmk? = null
     val net = NetProxy(ctx, paths, ::log)
     

@@ -1,6 +1,8 @@
 
 package app.aemu.ui
 
+import android.content.Context
+import android.hardware.display.DisplayManager
 import app.aemu.core.userMessage
 import app.aemu.R
 import androidx.compose.ui.res.stringResource
@@ -53,6 +55,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import app.aemu.core.CamConfig
+import app.aemu.core.CameraMediaStore
 import app.aemu.core.CdmaMode
 import app.aemu.core.CpuInfo
 import app.aemu.core.Engine
@@ -91,7 +95,12 @@ private fun ramText(mb: Int): String =
 fun SettingsSheet(img: GuestImage, onDismiss: () -> Unit, onSave: (VmSettings, String) -> Unit) {
     var s by remember { mutableStateOf(img.settings) }
     var name by remember { mutableStateOf(img.name) }
+    var hzCustom by remember(img.id) { mutableStateOf(s.fbHz % 10 != 0) }
     val ctx = LocalContext.current
+    val hostHz = remember {
+        val dm = ctx.getSystemService(Context.DISPLAY_SERVICE) as? DisplayManager
+        dm?.displays?.firstOrNull()?.refreshRate?.roundToInt()?.takeIf { it in 30..240 } ?: 60
+    }
     
     val wifiOffered = WifiEmu.offered(img.copy(settings = s))
     val wifiOk = !(s.wifi && wifiOffered) || (WifiEmu.cleanSsid(s.wifiSsid).isNotEmpty() && WifiEmu.passwordValid(s.wifiPassword))
@@ -148,9 +157,38 @@ fun SettingsSheet(img: GuestImage, onDismiss: () -> Unit, onSave: (VmSettings, S
                     NumField(stringResource(R.string.vs_dpi), s.density, Modifier.weight(1f)) { s = s.copy(density = it.coerceIn(96, 640), hostResolution = false) }
                 }
                 Spacer(Modifier.height(8.dp))
-                NumField(stringResource(R.string.vs_fb_hz), s.fbHz, Modifier.fillMaxWidth()) { s = s.copy(fbHz = it.coerceIn(10, 120)) }
                 Text(stringResource(R.string.vs_screen_hint), style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.height(8.dp))
+                Text(stringResource(R.string.vs_fb_hz_title), style = MaterialTheme.typography.titleSmall)
+                Row(verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    Text("${s.fbHz} Hz", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
+                    ToggleButton(checked = hzCustom, onCheckedChange = { hzCustom = it }) {
+                        Text(stringResource(R.string.vs_resolution_custom))
+                    }
+                }
+                if (hzCustom) {
+                    NumField(stringResource(R.string.vs_fb_hz), s.fbHz, Modifier.fillMaxWidth()) {
+                        s = s.copy(fbHz = it.coerceIn(10, 120))
+                    }
+                } else {
+                    Slider(
+                        value = s.fbHz.toFloat(),
+                        onValueChange = { s = s.copy(fbHz = it.roundToInt()) },
+                        valueRange = 10f..120f,
+                        steps = 10,
+                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
+                    )
+                }
+                Text(
+                    if (s.fbHz > hostHz) stringResource(R.string.vs_fb_hz_host_warn, hostHz, s.fbHz)
+                    else stringResource(R.string.vs_fb_hz_sub),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (s.fbHz > hostHz) MaterialTheme.colorScheme.error
+                            else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 6.dp)
+                )
                 if (s.hostResolution) Text(stringResource(R.string.vs_host_resolution_sub),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 6.dp))
@@ -243,8 +281,12 @@ fun SettingsSheet(img: GuestImage, onDismiss: () -> Unit, onSave: (VmSettings, S
                 Toggle(stringResource(R.string.vs_wifi), stringResource(R.string.vs_wifi_sub), s.wifi) { s = s.copy(wifi = it) }
                 if (s.wifi) WifiFields(s) { s = it }
             }
-            if (img.api in 14..25) {
-                Toggle(stringResource(R.string.vs_camera), stringResource(R.string.vs_camera_sub), s.camera) { s = s.copy(camera = it) }
+            val cameraUi = img.engine == Engine.N64 || (img.engine == Engine.KK && img.api in 14..25)
+            if (cameraUi) {
+                if (img.engine != Engine.N64) {
+                    Toggle(stringResource(R.string.vs_camera), stringResource(R.string.vs_camera_sub), s.camera) { s = s.copy(camera = it) }
+                }
+                if (img.engine == Engine.N64 || s.camera) CameraSourceSection(img, s) { s = it }
             }
             if (img.api in 14..25) {
                 Toggle(stringResource(R.string.vs_microphone), stringResource(R.string.vs_microphone_sub), s.microphone) { s = s.copy(microphone = it) }
@@ -626,6 +668,93 @@ private fun HardwarePicker(value: String, set: (String) -> Unit) {
         },
         onSave = set,
     )
+}
+
+@Composable
+private fun CameraSourceSection(img: GuestImage, s: VmSettings, set: (VmSettings) -> Unit) {
+    val ctx = LocalContext.current
+    var menu by remember { mutableStateOf(false) }
+    var patternMenu by remember { mutableStateOf(false) }
+    val pickImage = rememberSingleFilePicker { uri ->
+        if (uri == null) return@rememberSingleFilePicker
+        val name = CameraMediaStore.save(ctx, img.id, uri, "image")
+        if (name != null) {
+            if (s.cameraImage.isNotBlank() && s.cameraImage != name) CameraMediaStore.delete(ctx, s.cameraImage)
+            set(s.copy(cameraImage = name, cameraSource = CamConfig.IMAGE))
+        }
+    }
+    val pickVideo = rememberSingleFilePicker { uri ->
+        if (uri == null) return@rememberSingleFilePicker
+        val name = CameraMediaStore.save(ctx, img.id, uri, "video")
+        if (name != null) {
+            if (s.cameraVideo.isNotBlank() && s.cameraVideo != name) CameraMediaStore.delete(ctx, s.cameraVideo)
+            set(s.copy(cameraVideo = name, cameraSource = CamConfig.VIDEO))
+        }
+    }
+    val sourceLabel = when (s.cameraSource) {
+        CamConfig.PHONE -> R.string.cam_source_phone
+        CamConfig.IMAGE -> R.string.cam_source_image
+        CamConfig.VIDEO -> R.string.cam_source_video
+        else -> R.string.cam_source_pattern
+    }
+    Column(Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.cam_source), style = MaterialTheme.typography.titleSmall)
+        Spacer(Modifier.height(6.dp))
+        Box(Modifier.fillMaxWidth()) {
+            OutlinedButton(onClick = { menu = true }, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(sourceLabel), modifier = Modifier.weight(1f), maxLines = 1)
+                Text("▾")
+            }
+            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                listOf(CamConfig.PHONE to R.string.cam_source_phone, CamConfig.IMAGE to R.string.cam_source_image,
+                    CamConfig.VIDEO to R.string.cam_source_video, CamConfig.PATTERN to R.string.cam_source_pattern)
+                    .forEach { (id, label) ->
+                        DropdownMenuItem(
+                            text = { Text(stringResource(label), fontWeight = if (id == s.cameraSource) FontWeight.Bold else null) },
+                            onClick = { set(s.copy(cameraSource = id)); menu = false },
+                        )
+                    }
+            }
+        }
+        Text(stringResource(R.string.cam_source_hint), style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
+        when (s.cameraSource) {
+            CamConfig.IMAGE -> ListItem(
+                headlineContent = { Text(stringResource(R.string.cam_pick_image)) },
+                supportingContent = { Text(if (s.cameraImage.isBlank()) "—" else s.cameraImage, maxLines = 1) },
+                trailingContent = { TextButton(onClick = { pickImage.launch(arrayOf("image/*")) }) { Text(stringResource(R.string.cam_pick_image)) } },
+                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+            )
+            CamConfig.VIDEO -> ListItem(
+                headlineContent = { Text(stringResource(R.string.cam_pick_video)) },
+                supportingContent = { Text(if (s.cameraVideo.isBlank()) "—" else s.cameraVideo, maxLines = 1) },
+                trailingContent = { TextButton(onClick = { pickVideo.launch(arrayOf("video/*")) }) { Text(stringResource(R.string.cam_pick_video)) } },
+                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+            )
+            CamConfig.PATTERN -> {
+                val patternLabel = when (s.cameraPattern) {
+                    1 -> R.string.cam_pattern_gradient
+                    2 -> R.string.cam_pattern_grid
+                    else -> R.string.cam_pattern_bars
+                }
+                Box(Modifier.fillMaxWidth()) {
+                    OutlinedButton(onClick = { patternMenu = true }, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(patternLabel), modifier = Modifier.weight(1f), maxLines = 1)
+                        Text("▾")
+                    }
+                    DropdownMenu(expanded = patternMenu, onDismissRequest = { patternMenu = false }) {
+                        listOf(0 to R.string.cam_pattern_bars, 1 to R.string.cam_pattern_gradient, 2 to R.string.cam_pattern_grid)
+                            .forEach { (value, label) ->
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(label), fontWeight = if (value == s.cameraPattern) FontWeight.Bold else null) },
+                                    onClick = { set(s.copy(cameraPattern = value)); patternMenu = false },
+                                )
+                            }
+                    }
+                }
+            }
+        }
+    }
 }
 
 @Composable

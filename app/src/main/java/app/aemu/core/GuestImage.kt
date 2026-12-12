@@ -46,6 +46,10 @@ data class VmSettings(
     val hostBattery: Boolean = true,
     
     val camera: Boolean = false,
+    val cameraSource: String = "phone",
+    val cameraImage: String = "",
+    val cameraVideo: String = "",
+    val cameraPattern: Int = 0,
     
     val microphone: Boolean = false,
     
@@ -174,6 +178,8 @@ data class VmSettings(
         .put("vibration", vibration)
         .put("hostBattery", hostBattery)
         .put("camera", camera)
+        .put("cameraSource", CamConfig.sanitize(cameraSource)).put("cameraImage", cameraImage)
+        .put("cameraVideo", cameraVideo).put("cameraPattern", cameraPattern.coerceIn(0, 2))
         .put("microphone", microphone)
         .put("bluetooth", bluetooth)
         .put("sfTombstone", sfTombstone)
@@ -327,6 +333,10 @@ data class VmSettings(
                 vibration = o.optBoolean("vibration", d.vibration),
                 hostBattery = o.optBoolean("hostBattery", d.hostBattery),
                 camera = o.optBoolean("camera", d.camera),
+                cameraSource = CamConfig.sanitize(o.optString("cameraSource", d.cameraSource)),
+                cameraImage = o.optString("cameraImage", d.cameraImage),
+                cameraVideo = o.optString("cameraVideo", d.cameraVideo),
+                cameraPattern = o.optInt("cameraPattern", d.cameraPattern).coerceIn(0, 2),
                 microphone = o.optBoolean("microphone", d.microphone),
                 bluetooth = o.optBoolean("bluetooth", d.bluetooth),
                 sfTombstone = o.optBoolean("sfTombstone", d.sfTombstone),
