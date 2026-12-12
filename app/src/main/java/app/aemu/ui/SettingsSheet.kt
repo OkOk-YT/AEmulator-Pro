@@ -163,6 +163,11 @@ fun SettingsSheet(img: GuestImage, onDismiss: () -> Unit, onSave: (VmSettings, S
             }
             Spacer(Modifier.height(16.dp))
 
+            Toggle(stringResource(R.string.vs_pixel_scaling), stringResource(R.string.vs_pixel_scaling_sub), s.pixelScaling) {
+                s = s.copy(pixelScaling = it)
+            }
+            Spacer(Modifier.height(16.dp))
+
             Text(stringResource(R.string.vs_perf), style = MaterialTheme.typography.titleMedium)
             Toggle(stringResource(R.string.vs_gpu), stringResource(R.string.vs_gpu_sub), s.gpu) { s = s.copy(gpu = it) }
             if (img.api >= 14) Toggle(stringResource(R.string.vs_hwui), stringResource(R.string.vs_hwui_sub), s.hwui) { s = s.copy(hwui = it) }
@@ -287,6 +292,10 @@ fun SettingsSheet(img: GuestImage, onDismiss: () -> Unit, onSave: (VmSettings, S
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth()
                             )
+                            OutlinedButton(onClick = {
+                                val suffix = java.util.UUID.randomUUID().toString().take(8)
+                                tempBaseband = "${VmSettings.DEFAULT_BASEBAND}-$suffix"
+                            }) { Text(stringResource(R.string.vs_baseband_generate)) }
                         }
                     },
                     dismissButton = { TextButton(onClick = { basebandDialog = false }) { Text(stringResource(R.string.cancel)) } },

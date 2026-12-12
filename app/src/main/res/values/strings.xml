@@ -431,6 +431,7 @@
     <string name="vs_awake">Keep screen on</string>
     <string name="vs_awake_sub">While the system is open.</string>
     <string name="vs_baseband">Baseband version</string>
+    <string name="vs_baseband_generate">Generate</string>
     <string name="vs_baseband_sub">Reported as gsm.version.baseband. Applies at the next start. Empty = default</string>
     <string name="vs_camera">Host camera (experimental)</string>
     <string name="vs_camera_sub">HAL1 ROMs: 640×480 preview and photos, back/front camera. Requires permission and a full VM restart. The camera closes when AEmulator goes to the background; reopen the guest camera app. Video records at 640×480.</string>
@@ -607,4 +608,6 @@
     <string name="fold_closed">Closed</string>
     <string name="fold_reopen">Screen closed · Tap to unfold</string>
     <string name="fold_preview_hint">Preview folding on the emulator screen. The guest does not receive hinge events.</string>
+    <string name="vs_pixel_scaling">1× pixel scaling</string>
+    <string name="vs_pixel_scaling_sub">Display the VM at its configured pixel size (1:1 physical pixels) without stretching, shrinking only if the window is smaller. Ignored while a device skin is active.</string>
 </resources>

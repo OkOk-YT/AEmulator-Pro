@@ -523,9 +523,11 @@ open class VmActivity : ComponentActivity() {
             val area = DisplayGeometry.available(rw, rh, controlsHeightPx, controlsTurns, s.hostResolution)
             val minW = maxOf((96 * resources.displayMetrics.density).toInt(), area.width / 5)
             val minH = maxOf((96 * resources.displayMetrics.density).toInt(), area.height / 5)
-            val frac = userFrac
+            val pixelScaling = s.pixelScaling && !vmTheme.isSkin
+            if (pixelScaling && resizeMode) applyResizeMode(false)
+            val frac = userFrac.takeUnless { pixelScaling }
             val fit = if (frac != null) DisplayGeometry.place(area, frac, minW, minH)
-                else DisplayGeometry.fit(rw, rh, gw, gh, controlsHeightPx, controlsTurns, s.hostResolution)
+                else DisplayGeometry.fit(rw, rh, gw, gh, controlsHeightPx, controlsTurns, s.hostResolution, pixelScaling)
             resizeOverlay?.let { o ->
                 if (o.area != area || o.screen != fit || o.minWidth != minW || o.minHeight != minH) {
                     o.area = area; o.screen = fit; o.minWidth = minW; o.minHeight = minH; o.invalidate()
@@ -1601,7 +1603,8 @@ open class VmActivity : ComponentActivity() {
                         onClick = { menu = false; rotateScreen() })
                     DropdownMenuItem(text = { Text(stringResource(if (resizeMode) R.string.m_resize_done else R.string.m_resize_screen)) },
                         leadingIcon = { Icon(Icons.Rounded.AspectRatio, null) },
-                        enabled = skinLayout == null, onClick = { menu = false; applyResizeMode(!resizeMode) })
+                        enabled = skinLayout == null && !(vm.settings.pixelScaling && !vmTheme.isSkin),
+                        onClick = { menu = false; applyResizeMode(!resizeMode) })
                     if (userFrac != null) DropdownMenuItem(text = { Text(stringResource(R.string.m_resize_reset)) },
                         leadingIcon = { Icon(Icons.Rounded.RestartAlt, null) },
                         onClick = { menu = false; userFrac = null; saveScreenFrac(vm.img.id); updateGuestLayout?.invoke() })
