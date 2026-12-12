@@ -34,8 +34,6 @@
     <string name="as_language">Dil</string>
     <string name="as_led">Bildiriş işığı</string>
     <string name="as_led_sub">Qonaq telefonun LED-ini ekranın üstündə göstər</string>
-    <string name="as_library_3d">3D mikroproqram kitabxanası</string>
-    <string name="as_library_3d_sub">İdxal edilmiş mikroproqramları və konteynerləri kart siyahısı əvəzinə sürüşdürdüyünüz 3D telefonlar kimi göstərir. Defolt olaraq söndürülüdür.</string>
     <string name="as_license_notices">Lisenziya və dəyişiklik bildirişləri</string>
     <string name="as_links">Layihə</string>
     <string name="as_navbar_original">Orijinal</string>

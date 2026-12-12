@@ -34,8 +34,6 @@
     <string name="as_language">भाषा</string>
     <string name="as_led">अधिसूचना एलईडी</string>
     <string name="as_led_sub">अतिथि फ़ोन की LED को उसकी स्क्रीन के ऊपर दिखाएँ</string>
-    <string name="as_library_3d">3डी फर्मवेयर लाइब्रेरी</string>
-    <string name="as_library_3d_sub">कार्ड सूची के बजाय आयातित फ़र्मवेयर और कंटेनरों को 3D फ़ोन के रूप में दिखाएं जिन्हें आप स्वाइप करते हैं। डिफ़ॉल्ट रूप से बंद.</string>
     <string name="as_license_notices">लाइसेंस और संशोधन नोटिस</string>
     <string name="as_links">प्रोजेक्ट</string>
     <string name="as_navbar_original">मूल</string>

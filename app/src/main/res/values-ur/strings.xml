@@ -34,8 +34,6 @@
     <string name="as_language">زبان</string>
     <string name="as_led">Notification light</string>
     <string name="as_led_sub">Show the guest phone’s LED above its screen</string>
-    <string name="as_library_3d">3D فرم ویئر لائبریری</string>
-    <string name="as_library_3d_sub">امپورٹ کیے گئے فرم ویئرز اور کنٹینرز کو کارڈ فہرست کے بجائے 3D فونز کی صورت میں دکھائیں جنہیں آپ سوائپ کر سکیں۔ بطور ڈیفالٹ بند ہے۔</string>
     <string name="as_license_notices">لائسنس اور ترمیمی نوٹسز</string>
     <string name="as_links">پروجیکٹ</string>
     <string name="as_navbar_original">اصل</string>

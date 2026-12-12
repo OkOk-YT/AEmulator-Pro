@@ -34,8 +34,6 @@
     <string name="as_language">Bahasa</string>
     <string name="as_led">LED Pemberitahuan</string>
     <string name="as_led_sub">Tampilkan LED telepon tamu di atas layarnya</string>
-    <string name="as_library_3d">Perpustakaan firmware 3D</string>
-    <string name="as_library_3d_sub">Tampilkan firmware dan kontainer yang diimpor sebagai ponsel 3D yang Anda geser, bukan daftar kartu. Mati secara default.</string>
     <string name="as_license_notices">Pemberitahuan lisensi dan modifikasi</string>
     <string name="as_links">Proyek</string>
     <string name="as_navbar_original">Asli</string>

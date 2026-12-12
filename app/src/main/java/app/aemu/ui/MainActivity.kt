@@ -245,12 +245,10 @@ fun Library(model: LibraryModel) {
     var library by remember { mutableStateOf(false) }
     var containerFrom by remember { mutableStateOf<GuestImage?>(null) }
     
-    var view3d by remember { mutableStateOf(AppPrefs.library3d(ctx)) }
-    
     var newHome by remember { mutableStateOf(AppPrefs.newHome(ctx)) }
     DisposableEffect(lifecycleOwner) {
         val obs = androidx.lifecycle.LifecycleEventObserver { _, e ->
-            if (e == Lifecycle.Event.ON_RESUME) { view3d = AppPrefs.library3d(ctx); newHome = AppPrefs.newHome(ctx) }
+            if (e == Lifecycle.Event.ON_RESUME) { newHome = AppPrefs.newHome(ctx) }
         }
         lifecycleOwner.lifecycle.addObserver(obs)
         onDispose { lifecycleOwner.lifecycle.removeObserver(obs) }
@@ -397,11 +395,12 @@ fun Library(model: LibraryModel) {
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
                             items(rows.size, key = { rows[it].key },
-                                span = { i -> if (rows[i] is FolderRow) GridItemSpan(maxLineSpan) else GridItemSpan(1) }) { i ->
+                                span = { GridItemSpan(1) }) { i ->
                                 when (val row = rows[i]) {
                                     is FolderRow -> FolderHeader(
                                         row.folder,
                                         hovered = drag.hoverFolder == row.id,
+                                        compact = true,
                                         modifier = (if (drag.key == row.id) Modifier else Modifier.animateItem())
                                             .libraryDragVisual(controller, row.id, lockX = false),
                                         onToggle = { toggleFolder(row.id) },
@@ -433,21 +432,7 @@ fun Library(model: LibraryModel) {
                         }
                     } else {
                         Box(Modifier.fillMaxSize()) {
-                            if (view3d && images.isNotEmpty()) Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-                                .padding(start = 16.dp, end = 16.dp, bottom = 120.dp)) {
-                                if (!imp.active) FirmwareFolderCard(onImport = { f -> model.import(android.net.Uri.fromFile(f)) })
-                                
-                                val ordered = remember(images) { images.filter { it.baseId.isEmpty() } + images.filter { it.baseId.isNotEmpty() } }
-                                Library3D(
-                                    ordered,
-                                    activeVmIds,
-                                    baseNameOf = { img -> images.firstOrNull { it.id == img.baseId }?.name },
-                                    onStart = { img, lowPower -> VmActivity.start(ctx, img.id, lowPower = lowPower) },
-                                    onSettings = { settingsFor = it },
-                                    onRename = { renameFor = it },
-                                    onDelete = { deleteFor = it },
-                                )
-                            } else {
+
                                 val listState = rememberLazyListState()
                                 
                                 val keepForCard = with(LocalDensity.current) { 88.dp.toPx() }
@@ -507,7 +492,6 @@ fun Library(model: LibraryModel) {
                                     }
                                 }
                                 }
-                            }
                         }
                     }
                 }
@@ -619,7 +603,7 @@ fun Library(model: LibraryModel) {
     if (!newHome && addMenu) AddSheet(images, onDismiss = { addMenu = false },
         onImport = { addMenu = false; pick.launch(arrayOf("*/*")) },
         onContainer = { addMenu = false; containerFrom = it },
-        onNewFolder = if (view3d) null else ({ addMenu = false; openNewFolder() }))
+        onNewFolder = { addMenu = false; openNewFolder() })
     if (newHome && library) LibrarySheet(images.filter { it.baseId.isEmpty() }, onDismiss = { library = false },
         onImportFile = { library = false; pick.launch(arrayOf("*/*")) },
         onImportFolder = { f -> library = false; model.import(android.net.Uri.fromFile(f)) },

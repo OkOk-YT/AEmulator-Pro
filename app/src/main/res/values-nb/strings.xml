@@ -34,8 +34,6 @@
     <string name="as_language">Språk</string>
     <string name="as_led">Varsellys</string>
     <string name="as_led_sub">Vis gjestetelefonens LED over skjermen</string>
-    <string name="as_library_3d">3D-fastvarebibliotek</string>
-    <string name="as_library_3d_sub">Vis importert fastvare og containere som 3D-telefoner du blar gjennom, i stedet for kortlisten. Av som standard.</string>
     <string name="as_license_notices">Lisens- og endringsmerknader</string>
     <string name="as_links">Prosjekt</string>
     <string name="as_navbar_original">Opprinnelig</string>

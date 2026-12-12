@@ -34,8 +34,6 @@
     <string name="as_language">Kieli</string>
     <string name="as_led">Ilmoitusvalo</string>
     <string name="as_led_sub">Näytä vieraspuhelimen LED näytön yläpuolella</string>
-    <string name="as_library_3d">3D-laiteohjelmistokirjasto</string>
-    <string name="as_library_3d_sub">Näytä tuodut laiteohjelmistot ja kontit 3D-puhelimina, joita selaat pyyhkäisemällä, korttiluettelon sijaan. Oletuksena pois päältä.</string>
     <string name="as_license_notices">Lisenssi- ja muutosilmoitukset</string>
     <string name="as_links">Projekti</string>
     <string name="as_navbar_original">Alkuperäinen</string>

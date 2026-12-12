@@ -34,8 +34,6 @@
     <string name="as_language">Jezik</string>
     <string name="as_led">Lučka obvestil</string>
     <string name="as_led_sub">Prikaži LED gostujočega telefona nad zaslonom</string>
-    <string name="as_library_3d">3D knjižnica vdelane programske opreme</string>
-    <string name="as_library_3d_sub">Uvožene vdelane programske opreme in vsebnike prikaži kot 3D telefone, po katerih podrsavate, namesto seznama kartic. Privzeto izklopljeno.</string>
     <string name="as_license_notices">Licence in obvestila o spremembah</string>
     <string name="as_links">Projekt</string>
     <string name="as_navbar_original">Izvirni</string>

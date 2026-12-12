@@ -34,8 +34,6 @@
     <string name="as_language">ภาษา</string>
     <string name="as_led">Notification light</string>
     <string name="as_led_sub">Show the guest phone’s LED above its screen</string>
-    <string name="as_library_3d">คลังเฟิร์มแวร์ 3 มิติ</string>
-    <string name="as_library_3d_sub">แสดงเฟิร์มแวร์และคอนเทนเนอร์ที่นำเข้าเป็นโทรศัพท์ 3 มิติที่ปัดดูได้ แทนรายการแบบการ์ด ปิดไว้เป็นค่าเริ่มต้น</string>
     <string name="as_license_notices">ประกาศเกี่ยวกับสัญญาอนุญาตและการดัดแปลง</string>
     <string name="as_links">โปรเจกต์</string>
     <string name="as_navbar_original">ต้นฉบับ</string>

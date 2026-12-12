@@ -34,8 +34,6 @@
     <string name="as_language">Valoda</string>
     <string name="as_led">Paziņojumu indikators</string>
     <string name="as_led_sub">Rādīt viesa tālruņa gaismas diodi virs tā ekrāna</string>
-    <string name="as_library_3d">3D aparātprogrammatūras bibliotēka</string>
-    <string name="as_library_3d_sub">Rādīt importēto aparātprogrammatūru un konteinerus kā 3D tālruņus, kurus var šķirstīt, nevis kartīšu sarakstu. Pēc noklusējuma izslēgts.</string>
     <string name="as_license_notices">Licences un izmaiņu paziņojumi</string>
     <string name="as_links">Projekts</string>
     <string name="as_navbar_original">Oriģinālais</string>

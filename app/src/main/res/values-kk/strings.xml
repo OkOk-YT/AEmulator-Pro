@@ -34,8 +34,6 @@
     <string name="as_language">Тіл</string>
     <string name="as_led">Хабарландыру индикаторы</string>
     <string name="as_led_sub">Қонақ телефонының LED индикаторын экранның үстінде көрсету</string>
-    <string name="as_library_3d">3D микробағдарлама кітапханасы</string>
-    <string name="as_library_3d_sub">Импортталған микробағдарламалар мен контейнерлерді карталар тізімінің орнына сырғыту арқылы қарауға болатын 3D телефондар түрінде көрсетеді. Әдепкіде өшірулі.</string>
     <string name="as_license_notices">Лицензия және өзгерістер туралы ескертулер</string>
     <string name="as_links">Жоба</string>
     <string name="as_navbar_original">Түпнұсқа</string>

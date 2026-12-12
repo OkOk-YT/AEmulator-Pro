@@ -34,8 +34,6 @@
     <string name="as_language">ენა</string>
     <string name="as_led">შეტყობინების შუქი</string>
     <string name="as_led_sub">სტუმრის ტელეფონის LED-ის ჩვენება მისი ეკრანის ზემოთ</string>
-    <string name="as_library_3d">ფირმვერის 3D ბიბლიოთეკა</string>
-    <string name="as_library_3d_sub">დამატებული ფირმვერები და კონტეინერები გამოჩნდება 3D ტელეფონებად, რომლებსაც გადაფურცლავთ, ბარათების სიის ნაცვლად. ნაგულისხმევად გამორთულია.</string>
     <string name="as_license_notices">ლიცენზიისა და ცვლილებების შეტყობინებები</string>
     <string name="as_links">პროექტი</string>
     <string name="as_navbar_original">ორიგინალური</string>

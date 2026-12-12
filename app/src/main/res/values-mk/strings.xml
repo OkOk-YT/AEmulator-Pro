@@ -34,8 +34,6 @@
     <string name="as_language">Јазик</string>
     <string name="as_led">Светло за известувања</string>
     <string name="as_led_sub">Прикажи го LED-от на гостинскиот телефон над екранот</string>
-    <string name="as_library_3d">3D библиотека на фирмвер</string>
-    <string name="as_library_3d_sub">Прикажи ги увезените фирмвери и контејнери како 3D телефони низ кои повлекувате, наместо листа со картички. Стандардно исклучено.</string>
     <string name="as_license_notices">Лиценци и известувања за измени</string>
     <string name="as_links">Проект</string>
     <string name="as_navbar_original">Оригинален</string>

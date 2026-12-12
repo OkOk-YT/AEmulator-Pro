@@ -43,4 +43,26 @@
     <string name="m_resize_done">Done resizing</string>
     <string name="m_resize_reset">Reset screen size</string>
     <string name="vi_resize_hint">Drag a corner of the screen to resize it. Open the menu and tap Done resizing when finished.</string>
+    <string name="bt_manager">Bluetooth manager</string>
+    <string name="bt_manager_hint">Choose which paired phone devices the guest can see or connect to. An empty restricted list shares none. Save settings and fully restart the VM to apply.</string>
+    <string name="bt_manager_restrict">Share only selected devices</string>
+    <string name="bt_manager_permission">Allow access to paired devices</string>
+    <string name="bt_manager_no_paired">No paired devices found. Pair devices in Android Settings first.</string>
+    <string name="camera_profile_rear">Rear camera settings</string>
+    <string name="camera_profile_front">Front camera settings</string>
+    <string name="camera_profile_auto">Automatic</string>
+    <string name="camera_profile_lens">Host camera %1$s</string>
+    <string name="camera_profile_size">Host capture size</string>
+    <string name="camera_profile_fps">Host frame-rate range (fps)</string>
+    <string name="camera_profile_zoom">Digital zoom: %1$s×</string>
+    <string name="camera_profile_af">Continuous autofocus</string>
+    <string name="camera_profile_af_sub">Let the phone camera adjust focus automatically.</string>
+    <string name="camera_profile_torch">Torch</string>
+    <string name="camera_profile_torch_sub">Keep the light on while this camera is open.</string>
+    <string name="camera_profile_hint">These settings affect phone capture after a full VM restart. Guest preview and photos remain 640×480.</string>
+    <string name="camera_profile_unavailable">No compatible host camera was found for this position.</string>
+    <string name="bt_manager_enabled">Bluetooth device sharing</string>
+    <string name="bt_manager_enabled_sub">Allow choosing which paired devices the guest can see or connect to.</string>
+    <string name="camera_profiles_enabled">Host camera profiles</string>
+    <string name="camera_profiles_enabled_sub">Choose capture size, frame rate, zoom, autofocus and torch.</string>
 </resources>

@@ -34,8 +34,6 @@
     <string name="as_language">Язык</string>
     <string name="as_led">Световой индикатор</string>
     <string name="as_led_sub">Показывать светодиод телефона-гостя над экраном</string>
-    <string name="as_library_3d">3D-библиотека прошивок</string>
-    <string name="as_library_3d_sub">Показывает импортированные прошивки и контейнеры в виде 3D-телефонов, которые можно листать, вместо списка карточек. По умолчанию выключено.</string>
     <string name="as_license_notices">Лицензия и сведения об изменениях</string>
     <string name="as_links">Проект</string>
     <string name="as_navbar_original">Оригинальный</string>

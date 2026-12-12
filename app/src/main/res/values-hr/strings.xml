@@ -34,8 +34,6 @@
     <string name="as_language">Jezik</string>
     <string name="as_led">Svjetlo obavijesti</string>
     <string name="as_led_sub">Prikaži LED gostujućeg telefona iznad zaslona</string>
-    <string name="as_library_3d">3D knjižnica firmvera</string>
-    <string name="as_library_3d_sub">Prikazuje uvezene firmvere i spremnike kao 3D telefone kroz koje listate, umjesto popisa kartica. Zadano isključeno.</string>
     <string name="as_license_notices">Obavijesti o licenciji i izmjenama</string>
     <string name="as_links">Projekt</string>
     <string name="as_navbar_original">Izvorni</string>

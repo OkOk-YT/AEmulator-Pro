@@ -34,8 +34,6 @@
     <string name="as_language">Taal</string>
     <string name="as_led">Meldingslampje</string>
     <string name="as_led_sub">De LED van de gasttelefoon boven het scherm tonen</string>
-    <string name="as_library_3d">3D-firmwarebibliotheek</string>
-    <string name="as_library_3d_sub">Toon geïmporteerde firmwares en containers als 3D-telefoons waar je doorheen veegt, in plaats van de kaartenlijst. Standaard uit.</string>
     <string name="as_license_notices">Licentie- en wijzigingsvermeldingen</string>
     <string name="as_links">Project</string>
     <string name="as_navbar_original">Origineel</string>

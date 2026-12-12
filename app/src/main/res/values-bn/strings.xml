@@ -34,8 +34,6 @@
     <string name="as_language">ভাষা</string>
     <string name="as_led">নোটিফিকেশন লাইট</string>
     <string name="as_led_sub">গেস্ট ফোনের LED তার স্ক্রিনের উপরে দেখান</string>
-    <string name="as_library_3d">3D ফার্মওয়্যার লাইব্রেরি</string>
-    <string name="as_library_3d_sub">কার্ডের তালিকার বদলে ইমপোর্ট করা ফার্মওয়্যার ও কনটেইনার 3D ফোন হিসেবে দেখান, যেগুলো সোয়াইপ করে দেখা যায়। ডিফল্টভাবে বন্ধ।</string>
     <string name="as_license_notices">লাইসেন্স ও পরিবর্তনের বিজ্ঞপ্তি</string>
     <string name="as_links">প্রজেক্ট</string>
     <string name="as_navbar_original">মূল</string>

@@ -34,8 +34,6 @@
     <string name="as_language">Keel</string>
     <string name="as_led">Teavitustuli</string>
     <string name="as_led_sub">Näita külalise telefoni LED-i selle ekraani kohal</string>
-    <string name="as_library_3d">3D-püsivararaamatukogu</string>
-    <string name="as_library_3d_sub">Näita imporditud püsivara ja konteinereid kaardiloendi asemel lehitsetavate 3D-telefonidena. Vaikimisi väljas.</string>
     <string name="as_license_notices">Litsentsi- ja muudatusteated</string>
     <string name="as_links">Projekt</string>
     <string name="as_navbar_original">Originaal</string>

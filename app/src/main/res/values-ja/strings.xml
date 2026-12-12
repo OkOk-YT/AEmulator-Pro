@@ -34,8 +34,6 @@
     <string name="as_language">言語</string>
     <string name="as_led">通知ランプ</string>
     <string name="as_led_sub">ゲスト端末の LED を画面の上に表示</string>
-    <string name="as_library_3d">3Dファームウェアライブラリ</string>
-    <string name="as_library_3d_sub">インポートしたファームウェアとコンテナを、カードリストの代わりにスワイプで見られる3Dスマートフォンとして表示します。既定ではオフです。</string>
     <string name="as_license_notices">ライセンスと改変に関する通知</string>
     <string name="as_links">プロジェクト</string>
     <string name="as_navbar_original">オリジナル</string>

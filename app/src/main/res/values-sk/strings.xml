@@ -34,8 +34,6 @@
     <string name="as_language">Jazyk</string>
     <string name="as_led">Oznamovacia dióda</string>
     <string name="as_led_sub">Zobraziť LED hosťujúceho telefónu nad jeho obrazovkou</string>
-    <string name="as_library_3d">3D knižnica firmvéru</string>
-    <string name="as_library_3d_sub">Zobraziť importované firmvéry a kontajnery ako 3D telefóny, medzi ktorými listujete potiahnutím, namiesto zoznamu kariet. Predvolene vypnuté.</string>
     <string name="as_license_notices">Licencie a oznámenia o úpravách</string>
     <string name="as_links">Projekt</string>
     <string name="as_navbar_original">Pôvodný</string>

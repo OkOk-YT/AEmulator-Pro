@@ -34,8 +34,6 @@
     <string name="as_language">Wika</string>
     <string name="as_led">LED ng notification</string>
     <string name="as_led_sub">Ipakita ang LED ng guest phone sa itaas ng screen nito</string>
-    <string name="as_library_3d">3D library ng firmware</string>
-    <string name="as_library_3d_sub">Ipakita ang na-import na firmware at mga lalagyan bilang mga 3D na teleponong na-swipe mo, sa halip na ang listahan ng card. Naka-off bilang default.</string>
     <string name="as_license_notices">Mga abiso sa lisensya at pagbabago</string>
     <string name="as_links">Proyekto</string>
     <string name="as_navbar_original">Orihinal</string>

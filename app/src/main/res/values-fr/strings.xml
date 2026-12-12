@@ -34,8 +34,6 @@
     <string name="as_language">Langue</string>
     <string name="as_led">LED de notification</string>
     <string name="as_led_sub">Afficher le voyant du téléphone invité au-dessus de son écran</string>
-    <string name="as_library_3d">Bibliothèque de micrologiciels 3D</string>
-    <string name="as_library_3d_sub">Affichez les micrologiciels et les conteneurs importés sous forme de téléphones 3D que vous parcourez, au lieu de la liste des cartes. Désactivé par défaut.</string>
     <string name="as_license_notices">Avis de licence et de modification</string>
     <string name="as_links">Projet</string>
     <string name="as_navbar_original">Originale</string>

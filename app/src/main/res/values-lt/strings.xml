@@ -34,8 +34,6 @@
     <string name="as_language">Kalba</string>
     <string name="as_led">Pranešimų lemputė</string>
     <string name="as_led_sub">Rodyti svečio telefono šviesos diodą virš jo ekrano</string>
-    <string name="as_library_3d">3D programinės įrangos biblioteka</string>
-    <string name="as_library_3d_sub">Rodyti importuotą programinę įrangą ir konteinerius kaip 3D telefonus, kuriuos galima vartyti, vietoj kortelių sąrašo. Pagal numatytuosius nustatymus išjungta.</string>
     <string name="as_license_notices">Licencijos ir pakeitimų pranešimai</string>
     <string name="as_links">Projektas</string>
     <string name="as_navbar_original">Originalus</string>

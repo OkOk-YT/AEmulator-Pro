@@ -34,8 +34,6 @@
     <string name="as_language">Мова</string>
     <string name="as_led">Індыкатар апавяшчэнняў</string>
     <string name="as_led_sub">Паказваць святлодыёд тэлефона госця над яго экранам</string>
-    <string name="as_library_3d">3D-бібліятэка прашывак</string>
-    <string name="as_library_3d_sub">Паказвае імпартаваныя прашыўкі і кантэйнеры як 3D-тэлефоны, якія можна гартаць, замест спісу картак. Па змаўчанні выключана.</string>
     <string name="as_license_notices">Звесткі пра ліцэнзію і змены</string>
     <string name="as_links">Праект</string>
     <string name="as_navbar_original">Арыгінальны</string>

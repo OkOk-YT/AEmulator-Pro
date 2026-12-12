@@ -34,8 +34,6 @@
     <string name="as_language">Teanga</string>
     <string name="as_led">Solas fógraí</string>
     <string name="as_led_sub">Taispeáin LED ghuthán an aoi os cionn a scáileáin</string>
-    <string name="as_library_3d">Leabharlann dochtearraí 3T</string>
-    <string name="as_library_3d_sub">Taispeáin dochtearraí agus coimeádáin allmhairithe mar ghutháin 3T a scuabann tú tríothu, in ionad liosta na gcártaí. Múchta de réir réamhshocraithe.</string>
     <string name="as_license_notices">Fógraí ceadúnais agus modhnaithe</string>
     <string name="as_links">Tionscadal</string>
     <string name="as_navbar_original">Bunaidh</string>

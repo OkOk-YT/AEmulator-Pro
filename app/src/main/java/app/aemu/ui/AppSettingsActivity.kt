@@ -133,7 +133,6 @@ private fun AppSettings(onBack: () -> Unit, onRestyle: () -> Unit, onLanguage: (
     var hostUi by remember { mutableStateOf(AppPrefs.hostUiOptions(ctx)) }
     val scope = rememberCoroutineScope()
     var autoUpdates by remember { mutableStateOf(AppPrefs.autoCheckUpdates(ctx)) }
-    var library3d by remember { mutableStateOf(AppPrefs.library3d(ctx)) }
     var builtinBrowser by remember { mutableStateOf(AppPrefs.builtinBrowser(ctx)) }
     var newHome by remember { mutableStateOf(AppPrefs.newHome(ctx)) }
     var updateState by remember { mutableStateOf<UpdateState>(UpdateState.Idle) }
@@ -239,9 +238,6 @@ private fun AppSettings(onBack: () -> Unit, onRestyle: () -> Unit, onLanguage: (
                 Section(stringResource(R.string.as_appearance)) {
                     Toggle(stringResource(R.string.as_new_home), stringResource(R.string.as_new_home_sub), newHome) {
                         newHome = it; AppPrefs.setNewHome(ctx, it)
-                    }
-                    Toggle(stringResource(R.string.as_library_3d), stringResource(R.string.as_library_3d_sub), library3d) {
-                        library3d = it; AppPrefs.setLibrary3d(ctx, it)
                     }
                     Toggle(stringResource(R.string.as_builtin_browser), stringResource(R.string.as_builtin_browser_sub), builtinBrowser) {
                         builtinBrowser = it; AppPrefs.setBuiltinBrowser(ctx, it)

@@ -243,6 +243,17 @@ fun SettingsSheet(img: GuestImage, onDismiss: () -> Unit, onSave: (VmSettings, S
             if (img.api in 9..25) Toggle(stringResource(R.string.vs_disable_google), stringResource(R.string.vs_disable_google_sub), s.disableGoogleApps) { s = s.copy(disableGoogleApps = it) }
             if (img.api in 9..25) {
                 Toggle(stringResource(R.string.vs_bluetooth), stringResource(R.string.vs_bluetooth_sub), s.bluetooth) { s = s.copy(bluetooth = it) }
+                if (s.bluetooth) {
+                    Toggle(stringResource(R.string.bt_manager_enabled), stringResource(R.string.bt_manager_enabled_sub), s.bluetoothManagerEnabled) { s = s.copy(bluetoothManagerEnabled = it) }
+                    if (s.bluetoothManagerEnabled) {
+                        var managerOpen by remember { mutableStateOf(false) }
+                        OutlinedButton(onClick = { managerOpen = true }) { Text(stringResource(R.string.bt_manager)) }
+                        if (managerOpen) BluetoothManagerDialog(s.bluetoothAllowedDevices, onDismiss = { managerOpen = false }) {
+                            s = s.copy(bluetoothAllowedDevices = it)
+                            managerOpen = false
+                        }
+                    }
+                }
             }
             if (img.api >= 26) Toggle(stringResource(R.string.vs_sf_tombstone), stringResource(R.string.vs_sf_tombstone_sub), s.sfTombstone) { s = s.copy(sfTombstone = it) }
             if (img.api >= 34) Toggle(stringResource(R.string.vs_art_boot_image), stringResource(R.string.vs_art_boot_image_sub), s.useArtBootImage) { s = s.copy(useArtBootImage = it) }
@@ -254,10 +265,26 @@ fun SettingsSheet(img: GuestImage, onDismiss: () -> Unit, onSave: (VmSettings, S
             }
             if (img.api in 14..25) {
                 Toggle(stringResource(R.string.vs_camera), stringResource(R.string.vs_camera_sub), s.camera) { s = s.copy(camera = it) }
+                if (s.camera) {
+                    Toggle(stringResource(R.string.camera_profiles_enabled), stringResource(R.string.camera_profiles_enabled_sub), s.cameraProfilesEnabled) { s = s.copy(cameraProfilesEnabled = it) }
+                    if (s.cameraProfilesEnabled) {
+                    var cameraFacing by remember { mutableStateOf<Int?>(null) }
+                    TextButton(onClick = { cameraFacing = 0 }) { Text(stringResource(R.string.camera_profile_rear)) }
+                    TextButton(onClick = { cameraFacing = 1 }) { Text(stringResource(R.string.camera_profile_front)) }
+                    cameraFacing?.let { facing ->
+                        HostCameraProfileDialog(facing, if (facing == 0) s.rearCamera else s.frontCamera,
+                            onDismiss = { cameraFacing = null }) { profile ->
+                            s = if (facing == 0) s.copy(rearCamera = profile) else s.copy(frontCamera = profile)
+                            cameraFacing = null
+                        }
+                    }
+                    }
+                }
             }
             if (img.api in 14..25) {
                 Toggle(stringResource(R.string.vs_microphone), stringResource(R.string.vs_microphone_sub), s.microphone) { s = s.copy(microphone = it) }
             }
+            Toggle(stringResource(R.string.fp_preview_title), stringResource(R.string.fp_preview_enabled_sub), s.fingerprintPreviewEnabled) { s = s.copy(fingerprintPreviewEnabled = it) }
 
             Spacer(Modifier.height(8.dp))
             Text(stringResource(R.string.vs_radio_title), style = MaterialTheme.typography.titleMedium)

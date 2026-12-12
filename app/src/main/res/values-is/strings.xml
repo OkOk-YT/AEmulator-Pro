@@ -34,8 +34,6 @@
     <string name="as_language">Tungumál</string>
     <string name="as_led">Tilkynningaljós</string>
     <string name="as_led_sub">Sýna LED-ljós gestasímans fyrir ofan skjá hans</string>
-    <string name="as_library_3d">3D-safn fastbúnaðar</string>
-    <string name="as_library_3d_sub">Sýna innflutta fastbúnað og ílát sem 3D-síma sem þú strýkur í gegnum, í stað spjaldalistans. Slökkt sjálfgefið.</string>
     <string name="as_license_notices">Leyfis- og breytingatilkynningar</string>
     <string name="as_links">Verkefni</string>
     <string name="as_navbar_original">Upprunalegur</string>

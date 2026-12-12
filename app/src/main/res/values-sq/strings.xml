@@ -34,8 +34,6 @@
     <string name="as_language">Gjuha</string>
     <string name="as_led">Drita e njoftimeve</string>
     <string name="as_led_sub">Shfaq LED-in e telefonit mysafir mbi ekran</string>
-    <string name="as_library_3d">Biblioteka 3D e firmware-eve</string>
-    <string name="as_library_3d_sub">Shfaq firmware-et dhe kontejnerët e importuar si telefona 3D që i kaloni me rrëshqitje, në vend të listës me karta. E çaktivizuar si parazgjedhje.</string>
     <string name="as_license_notices">Njoftimet e licencës dhe të ndryshimeve</string>
     <string name="as_links">Projekti</string>
     <string name="as_navbar_original">Origjinal</string>

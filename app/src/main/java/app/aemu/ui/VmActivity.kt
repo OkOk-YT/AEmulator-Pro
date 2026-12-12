@@ -168,6 +168,7 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.aemu.core.BluetoothPermissions
+import app.aemu.core.FingerprintPreview
 import app.aemu.core.Engine
 import app.aemu.core.GuestLog
 import app.aemu.core.GuestVm
@@ -184,6 +185,8 @@ import app.aemu.core.DisplayGeometry
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.material.icons.rounded.ScreenRotation
 import androidx.compose.material.icons.rounded.AspectRatio
+import androidx.compose.material.icons.rounded.Fingerprint
+import androidx.compose.material.icons.rounded.Flip
 
 
 object VmHost {
@@ -868,7 +871,9 @@ open class VmActivity : ComponentActivity() {
         }
     }
 
-    private enum class Dlg { NONE, SMS, CALL, WEA, BATTERY, SHELL, DEVICE, THERMAL, NETDEBUG, FOLD }
+    private var fingerprintPreview by mutableStateOf(FingerprintPreview())
+
+    private enum class Dlg { NONE, SMS, CALL, WEA, BATTERY, SHELL, DEVICE, THERMAL, NETDEBUG, FOLD, FINGERPRINT }
 
     
     private var menuOffset by mutableStateOf(Offset.Zero)
@@ -1633,7 +1638,11 @@ open class VmActivity : ComponentActivity() {
                         enabled = running, onClick = { menu = false; activityLauncher = true })
                     DropdownMenuItem(text = { Text(stringResource(R.string.m_device)) }, leadingIcon = { Icon(Icons.Rounded.Tune, null) },
                         enabled = running && vm.img.api >= 17, onClick = { menu = false; dialog = Dlg.DEVICE })
+                    if (vm.settings.fingerprintPreviewEnabled) DropdownMenuItem(text = { Text(stringResource(R.string.fp_preview_title)) },
+                        leadingIcon = { Icon(Icons.Rounded.Fingerprint, contentDescription = null) },
+                        enabled = running, onClick = { menu = false; dialog = Dlg.FINGERPRINT })
                     DropdownMenuItem(text = { Text(stringResource(R.string.fold_posture)) },
+                        leadingIcon = { Icon(Icons.Rounded.Flip, contentDescription = null) },
                         onClick = { menu = false; dialog = Dlg.FOLD })
                     DropdownMenuItem(text = { Text(stringResource(R.string.thermal_menu)) }, leadingIcon = { Icon(Icons.Rounded.Thermostat, null) },
                         onClick = { menu = false; dialog = Dlg.THERMAL })
@@ -1689,6 +1698,8 @@ open class VmActivity : ComponentActivity() {
                 Dlg.BATTERY -> BatteryDialog { dialog = Dlg.NONE }
                 Dlg.SHELL -> ShellDialog { dialog = Dlg.NONE }
                 Dlg.DEVICE -> DeviceDialog { dialog = Dlg.NONE }
+                Dlg.FINGERPRINT -> FingerprintPreviewDialog(fingerprintPreview,
+                    onAction = { fingerprintPreview = fingerprintPreview.apply(it) }, onDismiss = { dialog = Dlg.NONE })
                 Dlg.FOLD -> AlertDialog(
                     onDismissRequest = { dialog = Dlg.NONE },
                     title = { Text(stringResource(R.string.fold_posture)) },

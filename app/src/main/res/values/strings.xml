@@ -35,8 +35,6 @@
     <string name="as_language">Language</string>
     <string name="as_led">Notification LED</string>
     <string name="as_led_sub">Show the guest phone\'s LED above its screen</string>
-    <string name="as_library_3d">3D firmware library</string>
-    <string name="as_library_3d_sub">Show imported firmware and containers as 3D phones you swipe through, instead of the card list. Off by default.</string>
     <string name="as_license_notices">License and modification notices</string>
     <string name="as_links">Project</string>
     <string name="as_navbar_original">Original</string>
@@ -610,4 +608,16 @@
     <string name="fold_preview_hint">Preview folding on the emulator screen. The guest does not receive hinge events.</string>
     <string name="vs_pixel_scaling">1× pixel scaling</string>
     <string name="vs_pixel_scaling_sub">Display the VM at its configured pixel size (1:1 physical pixels) without stretching, shrinking only if the window is smaller. Ignored while a device skin is active.</string>
+    <string name="fp_preview_title">Fingerprint sensor preview</string>
+    <string name="fp_preview_hint">Simulates a virtual fingerprint in this menu only. It does not read your fingerprint or send biometric events to the guest.</string>
+    <string name="fp_preview_empty">No virtual fingerprint enrolled.</string>
+    <string name="fp_preview_enrolled">Virtual fingerprint enrolled.</string>
+    <string name="fp_preview_matched">Simulated fingerprint match.</string>
+    <string name="fp_preview_rejected">Simulated fingerprint rejected.</string>
+    <string name="fp_preview_cleared">Virtual fingerprint cleared.</string>
+    <string name="fp_preview_enroll">Enroll</string>
+    <string name="fp_preview_match">Match</string>
+    <string name="fp_preview_reject">Reject</string>
+    <string name="fp_preview_clear">Clear</string>
+    <string name="fp_preview_enabled_sub">Show the virtual fingerprint preview in the VM menu. Menu only; no biometric events are sent to the guest.</string>
 </resources>

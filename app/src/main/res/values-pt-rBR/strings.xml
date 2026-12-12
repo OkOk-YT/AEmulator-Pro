@@ -34,8 +34,6 @@
     <string name="as_language">Idioma</string>
     <string name="as_led">LED de notificação</string>
     <string name="as_led_sub">Mostrar o LED do telefone convidado acima da tela</string>
-    <string name="as_library_3d">Biblioteca de firmware 3D</string>
-    <string name="as_library_3d_sub">Mostre firmware e contêineres importados como telefones 3D pelos quais você passa o dedo, em vez da lista de cartões. Desativado por padrão.</string>
     <string name="as_license_notices">Avisos de licença e modificação</string>
     <string name="as_links">Projeto</string>
     <string name="as_navbar_original">Original</string>

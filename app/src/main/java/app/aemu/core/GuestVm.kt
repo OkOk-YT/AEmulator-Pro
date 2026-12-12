@@ -175,14 +175,15 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
     val mouseKeyboardSupported get() = VirtualInputPolicy.mouseKeyboardSupported(engine, img.arch, recoveryMode, nativeUi, LegacyFirmware.isPreRelease(img.release))
     val mouseKeyboardActive get() = settings.mouseKeyboard && mouseKeyboardSupported
     val cameraSupported get() = engine == Engine.KK && img.api in 14..25 && !recoveryMode && !nativeUi
-    private val camera = HostCameraBridge(ctx, paths, { settings.camera && cameraSupported }, ::log)
+    private val camera = HostCameraBridge(ctx, paths, { settings.camera && cameraSupported }, ::log,
+        settings.rearCamera, settings.frontCamera)
     fun cameraVisible(visible: Boolean) { camera.visible(visible) }
     
     val microphoneSupported get() = engine == Engine.KK && img.api in 14..25 && !recoveryMode && !nativeUi
     private val microphone = MicBridge(ctx, paths, { settings.microphone && microphoneSupported }, ::log)
     fun micVisible(visible: Boolean) { microphone.visible(visible) }
     val bluetoothSupported get() = engine == Engine.KK && img.api in 9..25 && !recoveryMode && !nativeUi
-    private val bluetooth = BluetoothBridge(ctx, paths, { settings.bluetooth && bluetoothSupported }, ::log)
+    private val bluetooth = BluetoothBridge(ctx, paths, { settings.bluetooth && bluetoothSupported }, ::log, settings.bluetoothAllowedDevices)
     val wifiSupported get() = WifiEmu.supported(engine, img.api, recoveryMode, nativeUi)
     
     val audio = AudioOut(paths, ::log, if (img.api < 14) 44100 else AudioOut.RATE,

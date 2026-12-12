@@ -34,8 +34,6 @@
     <string name="as_language">语言</string>
     <string name="as_led">通知灯</string>
     <string name="as_led_sub">在客户机屏幕上方显示客户机手机的通知灯</string>
-    <string name="as_library_3d">3D 固件库</string>
-    <string name="as_library_3d_sub">以可滑动浏览的 3D 手机展示已导入的固件和容器，代替卡片列表。默认关闭。</string>
     <string name="as_license_notices">许可与修改声明</string>
     <string name="as_links">项目</string>
     <string name="as_navbar_original">原来的</string>

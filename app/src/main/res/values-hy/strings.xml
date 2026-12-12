@@ -34,8 +34,6 @@
     <string name="as_language">Լեզու</string>
     <string name="as_led">Ծանուցման լույս</string>
     <string name="as_led_sub">Ցույց տալ հյուրի հեռախոսի LED-ը նրա էկրանի վերևում</string>
-    <string name="as_library_3d">Որոնվածքի 3D գրադարան</string>
-    <string name="as_library_3d_sub">Ներմուծված որոնվածքները և կոնտեյներները ցույց տալ որպես 3D հեռախոսներ, որոնք թերթում եք, քարտերի ցանկի փոխարեն։ Լռելյայն անջատված է։</string>
     <string name="as_license_notices">Արտոնագրի և փոփոխությունների ծանուցումներ</string>
     <string name="as_links">Նախագիծ</string>
     <string name="as_navbar_original">Սկզբնական</string>

@@ -34,8 +34,6 @@
     <string name="as_language">שפה</string>
     <string name="as_led">נורית התראות</string>
     <string name="as_led_sub">הצג את נורית ה-LED של טלפון האורח מעל המסך שלו</string>
-    <string name="as_library_3d">ספריית קושחות תלת-ממדית</string>
-    <string name="as_library_3d_sub">מציג קושחות ומכלים מיובאים כטלפונים תלת-ממדיים שמעבירים בהחלקה, במקום רשימת הכרטיסים. כבוי כברירת מחדל.</string>
     <string name="as_license_notices">הודעות רישיון ושינויים</string>
     <string name="as_links">הפרויקט</string>
     <string name="as_navbar_original">מקורי</string>

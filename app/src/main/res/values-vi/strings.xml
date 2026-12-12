@@ -34,8 +34,6 @@
     <string name="as_language">Ngôn ngữ</string>
     <string name="as_led">Đèn thông báo</string>
     <string name="as_led_sub">Hiện đèn LED của điện thoại khách phía trên màn hình</string>
-    <string name="as_library_3d">Thư viện firmware 3D</string>
-    <string name="as_library_3d_sub">Hiển thị các firmware và container đã nhập dưới dạng điện thoại 3D để bạn vuốt qua, thay vì danh sách thẻ. Mặc định tắt.</string>
     <string name="as_license_notices">Giấy phép và thông báo sửa đổi</string>
     <string name="as_links">Dự án</string>
     <string name="as_navbar_original">Gốc</string>

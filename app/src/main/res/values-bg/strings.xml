@@ -34,8 +34,6 @@
     <string name="as_language">Език</string>
     <string name="as_led">Светлина за известия</string>
     <string name="as_led_sub">Показване на LED на гостуващия телефон над екрана</string>
-    <string name="as_library_3d">3D библиотека с фърмуер</string>
-    <string name="as_library_3d_sub">Показва импортираните фърмуери и контейнери като 3D телефони, през които прелиствате, вместо като списък с карти. Изключено по подразбиране.</string>
     <string name="as_license_notices">Лиценз и бележки за промените</string>
     <string name="as_links">Проект</string>
     <string name="as_navbar_original">Оригинален</string>

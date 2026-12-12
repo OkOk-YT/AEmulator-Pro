@@ -34,8 +34,6 @@
     <string name="as_language">Dil</string>
     <string name="as_led">Bildirim ışığı</string>
     <string name="as_led_sub">Konuk telefonun LED’ini ekranın üstünde göster</string>
-    <string name="as_library_3d">3B ürün yazılımı kitaplığı</string>
-    <string name="as_library_3d_sub">İçe aktarılan ürün yazılımlarını ve kapsayıcıları kart listesi yerine kaydırarak gezdiğiniz 3B telefonlar olarak gösterir. Varsayılan olarak kapalı.</string>
     <string name="as_license_notices">Lisans ve değişiklik bildirimleri</string>
     <string name="as_links">Proje</string>
     <string name="as_navbar_original">Orijinal</string>

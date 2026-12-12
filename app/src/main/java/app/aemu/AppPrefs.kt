@@ -148,10 +148,7 @@ object AppPrefs {
     fun setAutoCheckUpdates(ctx: Context, v: Boolean) = sp(ctx).edit().putBoolean("auto_check_updates", v).apply()
 
     
-    fun library3d(ctx: Context): Boolean = sp(ctx).getBoolean("library_3d", false)
-    fun setLibrary3d(ctx: Context, v: Boolean) = sp(ctx).edit().putBoolean("library_3d", v).apply()
 
-    
     fun newHome(ctx: Context): Boolean = sp(ctx).getBoolean("new_home", true)
     fun setNewHome(ctx: Context, v: Boolean) = sp(ctx).edit().putBoolean("new_home", v).apply()
 

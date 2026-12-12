@@ -34,8 +34,6 @@
     <string name="as_language">Sprache</string>
     <string name="as_led">Benachrichtigungs-LED</string>
     <string name="as_led_sub">Zeigen Sie die LED des Gasttelefons über seinem Bildschirm an</string>
-    <string name="as_library_3d">3D-Firmware-Bibliothek</string>
-    <string name="as_library_3d_sub">Zeigen Sie importierte Firmware und Container als 3D-Telefone an, durch die Sie wischen, anstelle der Kartenliste. Standardmäßig deaktiviert.</string>
     <string name="as_license_notices">Lizenz- und Änderungshinweise</string>
     <string name="as_links">Projekt</string>
     <string name="as_navbar_original">Original</string>

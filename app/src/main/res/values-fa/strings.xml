@@ -34,8 +34,6 @@
     <string name="as_language">زبان</string>
     <string name="as_led">LED اعلان</string>
     <string name="as_led_sub">LED تلفن مهمان را در بالای صفحه نمایش آن نشان دهید</string>
-    <string name="as_library_3d">کتابخانه سیستم عامل سه بعدی</string>
-    <string name="as_library_3d_sub">به‌جای فهرست کارت، میان‌افزار و ظروف وارد شده را به‌عنوان تلفن‌های سه‌بعدی نشان دهید که انگشتتان را روی آن‌ها می‌کشید. به طور پیش فرض خاموش است.</string>
     <string name="as_license_notices">اعلامیه های مجوز و اصلاح</string>
     <string name="as_links">پروژه</string>
     <string name="as_navbar_original">اصل</string>

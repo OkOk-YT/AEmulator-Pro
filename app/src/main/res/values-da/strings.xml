@@ -34,8 +34,6 @@
     <string name="as_language">Sprog</string>
     <string name="as_led">Notifikationslys</string>
     <string name="as_led_sub">Vis gæstetelefonens LED over dens skærm</string>
-    <string name="as_library_3d">3D-firmwarebibliotek</string>
-    <string name="as_library_3d_sub">Vis importeret firmware og containere som 3D-telefoner, du kan bladre i, i stedet for en kortliste. Slået fra som standard.</string>
     <string name="as_license_notices">Licens- og ændringsmeddelelser</string>
     <string name="as_links">Projekt</string>
     <string name="as_navbar_original">Original</string>

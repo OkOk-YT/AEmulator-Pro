@@ -34,8 +34,6 @@
     <string name="as_language">語言</string>
     <string name="as_led">通知燈</string>
     <string name="as_led_sub">在客戶機螢幕上方顯示客戶機手機的通知燈</string>
-    <string name="as_library_3d">3D 韌體庫</string>
-    <string name="as_library_3d_sub">以可滑動瀏覽的 3D 手機展示已匯入的韌體和容器，代替卡片列表。預設關閉。</string>
     <string name="as_license_notices">授權與修改聲明</string>
     <string name="as_links">專案</string>
     <string name="as_navbar_original">原來的</string>

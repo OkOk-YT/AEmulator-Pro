@@ -34,8 +34,6 @@
     <string name="as_language">ဘာသာစကား</string>
     <string name="as_led">အသိပေးချက်မီး</string>
     <string name="as_led_sub">ဧည့်ဖုန်း၏ LED ကို ၎င်း၏စခရင်အပေါ်တွင် ပြပါ</string>
-    <string name="as_library_3d">3D ဖမ်းဝဲ စာကြည့်တိုက်</string>
-    <string name="as_library_3d_sub">တင်သွင်းထားသော ဖမ်းဝဲများနှင့် ကွန်တိန်နာများကို ကတ်စာရင်းအစား ပွတ်ဆွဲကြည့်ရှုနိုင်သော 3D ဖုန်းများအဖြစ် ပြသည်။ မူလအားဖြင့် ပိတ်ထားသည်။</string>
     <string name="as_license_notices">လိုင်စင်နှင့် ပြင်ဆင်မှု သတိပြုချက်များ</string>
     <string name="as_links">စီမံကိန်း</string>
     <string name="as_navbar_original">မူရင်း</string>

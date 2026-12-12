@@ -34,8 +34,6 @@
     <string name="as_language">اللغة</string>
     <string name="as_led">الصمام الإخطار</string>
     <string name="as_led_sub">أظهر مؤشر LED الخاص بهاتف الضيف أعلى شاشته</string>
-    <string name="as_library_3d">مكتبة البرامج الثابتة ثلاثية الأبعاد</string>
-    <string name="as_library_3d_sub">قم بعرض البرامج الثابتة والحاويات المستوردة على هيئة هواتف ثلاثية الأبعاد تقوم بالتمرير عبرها، بدلاً من قائمة البطاقات. إيقاف بشكل افتراضي.</string>
     <string name="as_license_notices">إشعارات الترخيص والتعديل</string>
     <string name="as_links">المشروع</string>
     <string name="as_navbar_original">إبداعي</string>

@@ -34,8 +34,6 @@
     <string name="as_language">Język</string>
     <string name="as_led">Dioda powiadomień</string>
     <string name="as_led_sub">Pokaż diodę LED telefonu gościa nad jego ekranem</string>
-    <string name="as_library_3d">Biblioteka oprogramowania sprzętowego 3D</string>
-    <string name="as_library_3d_sub">Pokazuj zaimportowane oprogramowanie sprzętowe i kontenery jako telefony 3D, po których przesuwasz palcem, zamiast na liście kart. Domyślnie wyłączone.</string>
     <string name="as_license_notices">Informacje o licencjach i modyfikacjach</string>
     <string name="as_links">Projekt</string>
     <string name="as_navbar_original">Oryginalny</string>

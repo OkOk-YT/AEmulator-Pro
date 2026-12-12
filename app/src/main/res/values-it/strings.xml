@@ -34,8 +34,6 @@
     <string name="as_language">Lingua</string>
     <string name="as_led">Spia di notifica</string>
     <string name="as_led_sub">Mostra il LED del telefono ospite sopra lo schermo</string>
-    <string name="as_library_3d">Libreria firmware 3D</string>
-    <string name="as_library_3d_sub">Mostra i firmware e i contenitori importati come telefoni 3D da sfogliare scorrendo, invece dell’elenco a schede. Disattivato per impostazione predefinita.</string>
     <string name="as_license_notices">Licenze e note sulle modifiche</string>
     <string name="as_links">Progetto</string>
     <string name="as_navbar_original">Originale</string>
