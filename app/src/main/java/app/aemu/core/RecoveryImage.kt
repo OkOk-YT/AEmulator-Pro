@@ -216,7 +216,7 @@ sysfs /sys sysfs rw,relatime 0 0
         if (format != null) notes += when (format) { 0 -> "framebuffer RGB565"; 2 -> "framebuffer BGRA_8888"; else -> "framebuffer 32 bpp RGBX" }
         if (fb != null && fb.patched > 0) notes += "framebuffer pitch matched to the host (${fb.patched} instructions)"
         notes.forEach { log("recovery: $it") }
-        return Prepared(touchProtocolB = mask and 1 != 0, format = format, notes = notes)
+        return Prepared(touchProtocolB = mask != 0, format = format, notes = notes)
     }
 
     

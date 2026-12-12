@@ -227,8 +227,8 @@ EXPORT int ioctl(int fd, unsigned long req, void *arg) {
                     b[0] |= (1 << 0) | (1 << 1);
                     if (size > 3) b[3] |= (1 << 0);
                     if (size > 5) b[5] |= (1 << 7);
-                    if (size > 6) b[6] |= (1 << 0) | (1 << 5) | (1 << 6);
-                    if (size > 7) b[7] |= (1 << 1);
+                    if (size > 6) b[6] |= (1 << 0) | (1 << 1) | (1 << 4) | (1 << 5) | (1 << 6);
+                    if (size > 7) b[7] |= (1 << 1) | (1 << 2) | (1 << 3);
                 }
                 return 0;
             }
@@ -251,6 +251,9 @@ EXPORT int ioctl(int fd, unsigned long req, void *arg) {
                 } else if (abs == 0x2f  ) {
                     info->minimum = 0;
                     info->maximum = 9;
+                } else if (abs == 0x31   || abs == 0x32   || abs == 0x3a  ) {
+                    info->minimum = 0;
+                    info->maximum = 255;
                 } else if (abs == 0x30   || abs == 0x18  ) {
                     info->minimum = 0;
                     info->maximum = 255;

@@ -66,7 +66,7 @@ class RilStub(
     private val esn: String by lazy { CdmaMode.esn(meid) }
     
     private val cdmaSubscriptionSource: Int get() = if (lteOnCdma) 0 else 1
-    @Volatile private var preferredNetwork: Int = if (this.networkType == NetworkType.LTE) 8 else 4   
+    @Volatile private var preferredNetwork: Int = if (this.networkType == NetworkType.LTE || this.networkType == NetworkType.LTE_CA || this.networkType == NetworkType.NR) 8 else 4
     private val smsIds = java.util.concurrent.atomic.AtomicInteger((System.nanoTime() and 0x7fff).toInt())
     
     private val alertIds = java.util.concurrent.atomic.AtomicInteger((System.nanoTime() and 0x3ff).toInt())
@@ -320,9 +320,9 @@ class RilStub(
     
     private fun cdmaSignal(): ByteArray {
         val t = networkType
-        val evdo = t == NetworkType.EVDO_0 || t == NetworkType.EVDO_A || t == NetworkType.EVDO_B || t == NetworkType.EHRPD || t == NetworkType.LTE
+        val evdo = t == NetworkType.EVDO_0 || t == NetworkType.EVDO_A || t == NetworkType.EVDO_B || t == NetworkType.EHRPD || t == NetworkType.LTE || t == NetworkType.LTE_CA
         val e = if (evdo) intArrayOf(85, 100, 6) else intArrayOf(-1, -1, -1)
-        return if (t == NetworkType.LTE) ints(99, -1, 85, 100, e[0], e[1], e[2], 20, 90, 10, 100, 10, -1)
+        return if (t == NetworkType.LTE || t == NetworkType.LTE_CA) ints(99, -1, 85, 100, e[0], e[1], e[2], 20, 90, 10, 100, 10, -1)
         else ints(99, -1, 85, 100, e[0], e[1], e[2], 99, -1, -1, -1, -1, -1)
     }
 

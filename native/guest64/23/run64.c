@@ -173,7 +173,7 @@ static const char *xl(const char *p, char *buf, int *err) {
          
          
         static const char *const sd[] = { "/storage/emulated/0", "/storage/emulated/legacy", "/storage/self/primary", "/sdcard",
-                                          "/mnt/sdcard", "/mnt/user/0/primary", "/mnt/shell/emulated/0", "/storage/sdcard0", "/storage/sdcard", 0 };
+                                          "/mnt/sdcard", "/mnt/user/0/primary", "/mnt/shell/emulated/0", "/storage/sdcard0", "/storage/sdcard", "/data/media/0", 0 };
         for (int i = 0; sd[i]; i++) {
             u64 l = slen(sd[i]);
             if (!pre(n, sd[i]) || (n[l] != '/' && n[l])) continue;

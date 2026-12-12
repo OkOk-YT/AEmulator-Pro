@@ -16,6 +16,8 @@ object NetworkType {
     const val EHRPD = 13
     const val LTE = 14
     const val HSPAP = 15
+    const val LTE_CA = 16
+    const val NR = 17
     const val DEFAULT = EDGE
     const val DEFAULT_CDMA = ONE_X_RTT
 
@@ -36,11 +38,13 @@ object NetworkType {
         Entry(EVDO_B, "3G · EV-DO rev. B", 9, gsm = false, cdma = true),
         Entry(EHRPD, "3.5G · eHRPD", 14, gsm = false, cdma = true),
         Entry(LTE, "4G · LTE", 14, gsm = true, cdma = true),
+        Entry(LTE_CA, "4G+ · LTE CA", 26, gsm = true, cdma = true),
+        Entry(NR, "5G · NR", 29),
     )
 
     
     fun available(api: Int, cdma: Boolean = false, lteOnCdma: Boolean = false): List<Entry> =
-        ALL.filter { api >= it.minApi && if (cdma) it.cdma && (it.tech != LTE || lteOnCdma) else it.gsm }
+        ALL.filter { api >= it.minApi && if (cdma) it.cdma && (it.tech != LTE && it.tech != LTE_CA || lteOnCdma) else it.gsm }
 
     
     fun normalize(tech: Int): Int = if (ALL.any { it.tech == tech }) tech else DEFAULT
@@ -56,7 +60,7 @@ object NetworkType {
         return when {
             e == null || !e.cdma -> DEFAULT_CDMA
             available(api, true, lteOnCdma).any { it.tech == tech } -> tech
-            tech == LTE && api >= 14 -> EHRPD
+            (tech == LTE || tech == LTE_CA) && api >= 14 -> EHRPD
             else -> EVDO_A
         }
     }

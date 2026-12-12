@@ -542,11 +542,6 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
             android.system.Os.mkfifo(ev.path, "600".toInt(8))
             val fd = android.system.Os.open(ev.path, android.system.OsConstants.O_RDWR or android.system.OsConstants.O_NONBLOCK, 0)
             input.sink = java.io.FileOutputStream(fd)
-            for (alt in listOf("event1", "event2", "event3")) {
-                val f = File(RecoveryImage.dir(paths), "dev/input/$alt")
-                f.delete()
-                runCatching { android.system.Os.symlink(ev.path, f.path) }
-            }
         }.onFailure { log("recovery: no input channel: ${it.message}") }
         val (w, h) = runCatching { File(paths.root, "dhd.fbgeom").readText().trim().split(Regex("\\s+")).map { it.toInt() } }
             .getOrNull()?.takeIf { it.size >= 2 }?.let { it[0] to it[1] } ?: (settings.width to settings.height)

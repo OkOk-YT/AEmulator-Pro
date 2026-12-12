@@ -274,7 +274,7 @@ class Importer(
             
             HuaweiApp.probe(h) -> importHuaweiApp(src, name, strict = depth == 0)
             
-            AcerBin.probe(h) -> importAcerBin(src, name, strict = depth == 0)
+            AcerBin.probe(h) && !isFileContextsName(name) -> importAcerBin(src, name, strict = depth == 0)
             
             
             FirmwareToolset.isHtcContainer(h) -> importViaToolset(src, name, depth)
@@ -421,6 +421,11 @@ class Importer(
     private fun isOemName(base: String, bare: Boolean = false) = PartitionNames.isOem(base, bare)
 
     private fun isVendorName(base: String, bare: Boolean = false) = PartitionNames.isVendor(base, bare)
+
+    private fun isFileContextsName(name: String): Boolean {
+        val b = name.replace('\\', '/').substringAfterLast('/').lowercase()
+        return b == "file_contexts.bin" || b == "file_contexts"
+    }
 
     private fun isExtraName(base: String, bare: Boolean = false) = PartitionNames.extraMount(base, bare) != null
 
@@ -971,7 +976,7 @@ class Importer(
                     base.endsWith(".transfer.list", true) -> {}
                 base.endsWith(".app", true) && e.size > 0 -> importZipHuaweiApp(zip, e, base)
                 
-                (base.endsWith(".nb0", true) || base.endsWith(".bin", true)) && e.size > AcerBin.MIN_SIZE &&
+                (base.endsWith(".nb0", true) || base.endsWith(".bin", true)) && !isFileContextsName(base) && e.size > AcerBin.MIN_SIZE &&
                     AcerBin.probe(zipEntryHead(zip, e, 1100)) -> importZipAcerBin(zip, e, base)
                 
                 base.equals("payload.bin", true) && e.size > 0 -> importToolsetFile(spillEntry(zip, e), base, depth + 1)
@@ -1540,12 +1545,13 @@ class Importer(
             val byBase = HashMap<String, MutableList<ZipArchiveEntry>>()
             for (x in entries) if (!x.isDirectory && !x.name.contains("__MACOSX/"))
                 byBase.getOrPut(x.name.replace('\\', '/').substringAfterLast('/').lowercase()) { ArrayList() }.add(x)
-            for (label in listOf("system", "boot", "recovery", "oem")) {
+            for (label in listOf("system", "boot", "recovery", "oem", "vendor")) {
                 if (cancelled) throw IOException("cancelled")
                 if (label == "system" && gotSystem) continue
                 if (label == "boot" && ramdisk != null) continue
                 if (label == "recovery" && recovery != null) continue
                 if (label == "oem" && gotOem) continue
+                if (label == "vendor" && gotVendor) continue
                 val chunks = File(edlDir, label).apply { mkdirs() }
                 val raw = File(tmp, "edl-$label.raw.img")
                 try {
@@ -1567,6 +1573,7 @@ class Importer(
                         val src = ChannelSource(c)
                         if (label == "system") importImage(if (SparseSource.probe(src)) SparseSource(listOf(src)) else src, "system")
                         else if (label == "oem") importOem(src)
+                        else if (label == "vendor") importVendor(src)
                         else if (raw.length() <= 128L shl 20) {
                             if (label == "recovery") takeRecovery(raw.inputStream(), "recovery.img") else takeBoot(raw.readBytes())
                         }

@@ -5377,6 +5377,7 @@ class TreeFixer(
         systemWatchdogGuard()
         keyguardSecureGuard()
         dropGnssHal()
+        geofenceGuard()
         libRsUploadGuard()
         tungstenLedNodes()
         tungstenLedInitPatch()
@@ -5534,6 +5535,21 @@ class TreeFixer(
     }.onFailure { log("gnss: manifest check failed: ${it.message}") }
 
     
+    private fun geofenceGuard() = runCatching {
+        val origDir = File(root, "system/.aemu-vintf-orig")
+        for (rel in listOf("system/etc/permissions/android.hardware.location.gps.xml",
+            "vendor/etc/permissions/android.hardware.location.gps.xml",
+            "odm/etc/permissions/android.hardware.location.gps.xml",
+            "system/etc/permissions/android.hardware.location.xml")) {
+            val f = File(root, rel)
+            if (!f.isFile) continue
+            runCatching {
+                backupOnce(f, File(origDir, rel.replace('/', '#')))
+                if (f.delete()) log("geofence: removed GPS feature declaration $rel (GMS geofencing would bind to the missing GNSS hardware and crash without it)")
+            }
+        }
+    }.onFailure { log("geofence: guard failed: ${it.message}") }
+
     private fun systemWatchdogGuard() = runCatching {
         val jar = listOf("system/framework/services.jar", "system/system/framework/services.jar")
             .map { File(root, it) }.firstOrNull { it.isFile }

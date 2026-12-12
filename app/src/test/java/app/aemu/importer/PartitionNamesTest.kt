@@ -49,7 +49,7 @@ class PartitionNamesTest {
     }
 
     @Test fun vendorImageNames() {
-        for (n in listOf("vendor.img", "vendor.ext4.img", "VENDOR.IMG")) assertTrue(n, PartitionNames.isVendor(n))
+        for (n in listOf("vendor.img", "vendor.ext4.img", "VENDOR.IMG", "vendor.img.ext4", "vendor_a.img.ext4", "VENDOR.IMG.EXT4")) assertTrue(n, PartitionNames.isVendor(n))
         for (n in listOf("vendor", "vendor.xml", "vendor.new.dat", "vendor_config.bin")) assertFalse(n, PartitionNames.isVendor(n))
     }
 
@@ -105,7 +105,7 @@ class PartitionNamesTest {
 
     @Test fun diskImageNames() {
          
-        for (n in listOf("system.img", "x/recovery_stable-channel.bin", "disk.raw", "dump", "DISK.IMG")) assertTrue(n, PartitionNames.isDiskImageName(n))
+        for (n in listOf("system.img", "x/recovery_stable-channel.bin", "disk.raw", "dump", "DISK.IMG", "vendor.img.ext4", "system.img.ext4", "vendor.img.erofs")) assertTrue(n, PartitionNames.isDiskImageName(n))
         for (n in listOf("fw.zip", "system.new.dat", "system.new.dat.br", "live.iso", "system.sin", "a.tar", "a.7z")) assertFalse(n, PartitionNames.isDiskImageName(n))
     }
 }

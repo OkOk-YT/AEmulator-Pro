@@ -12,6 +12,7 @@ object Sdcard {
     private val GUEST_PATHS = listOf(
         "mnt/sdcard", "sdcard", "storage/emulated/legacy", "storage/emulated/0",
         "storage/sdcard0", "storage/sdcard", "mnt/shell/emulated/0", "mnt/emmc", "storage/extSdCard",
+        "data/media/0",
     )
 
     fun setup(ctx: Context, paths: VmPaths, img: GuestImage, log: (String) -> Unit): File? {
