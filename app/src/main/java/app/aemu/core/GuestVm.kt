@@ -175,8 +175,7 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
     val mouseKeyboardSupported get() = VirtualInputPolicy.mouseKeyboardSupported(engine, img.arch, recoveryMode, nativeUi, LegacyFirmware.isPreRelease(img.release))
     val mouseKeyboardActive get() = settings.mouseKeyboard && mouseKeyboardSupported
     val cameraSupported get() = engine == Engine.KK && img.api in 14..25 && !recoveryMode && !nativeUi
-    private val camConfig = CamConfig.from(settings)
-    private val camera = HostCameraBridge(ctx, paths, { settings.camera && cameraSupported }, camConfig, ::log)
+    private val camera = HostCameraBridge(ctx, paths, { settings.camera && cameraSupported }, ::log)
     fun cameraVisible(visible: Boolean) { camera.visible(visible) }
     
     val microphoneSupported get() = engine == Engine.KK && img.api in 14..25 && !recoveryMode && !nativeUi
@@ -208,7 +207,7 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
     
     val mic = AudioIn(ctx, paths.root, ::log)
     
-    val cameraFeed = CameraFeed(ctx, paths, camConfig, ::log)
+    val cameraFeed = CameraFeed(ctx, paths, ::log)
     @Volatile private var lmk: GuestLmk? = null
     val net = NetProxy(ctx, paths, ::log)
     
@@ -806,42 +805,6 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
             overrides["debug.aemu.storage_gb"] = storageGb.toString()
             log("spoof: storage reported as $storageGb GB")
         }
-        val ddr = s.spoofDdr.trim()
-        if (ddr.isNotEmpty()) {
-            overrides["ro.boot.hardware.ddr"] = ddr
-            overrides["debug.aemu.ddr"] = ddr
-            log("spoof: RAM chip reported as $ddr")
-        }
-        val ufs = s.spoofUfs.trim()
-        if (ufs.isNotEmpty()) {
-            overrides["ro.boot.hardware.ufs"] = ufs
-            overrides["debug.aemu.ufs"] = ufs
-            log("spoof: storage chip reported as $ufs")
-        }
-        if (s.spoofTreble && img.api >= 27) {
-            overrides["ro.treble.enabled"] = "true"
-            val vndk = when (img.api) { 27 -> "27.0"; 28 -> "28.0"; 29 -> "29.0"; 30 -> "30.0"; 31 -> "31.0"; 32 -> "32.0"; 33 -> "33.0"; 34 -> "34.0"; else -> "35.0" }
-            overrides["ro.vndk.version"] = vndk
-            log("spoof: Project Treble reported (VNDK $vndk)")
-        }
-        if (s.spoofSystemAsRoot && img.api >= 27) {
-            overrides["ro.build.system_root_image"] = "true"
-            log("spoof: system-as-root reported")
-        }
-        val sdGb = s.sdcardSizeGb.toIntOrNull() ?: 0
-        if (sdGb > 0) {
-            overrides["ro.aemu.sdcard_gb"] = sdGb.toString()
-            overrides["debug.aemu.sdcard_gb"] = sdGb.toString()
-        }
-        if (s.sdcardBrand.isNotBlank()) {
-            overrides["ro.aemu.sdcard_brand"] = s.sdcardBrand.trim()
-            overrides["debug.aemu.sdcard_brand"] = s.sdcardBrand.trim()
-        }
-        if (s.sdcardType.isNotBlank()) {
-            overrides["ro.aemu.sdcard_type"] = s.sdcardType.trim()
-            overrides["debug.aemu.sdcard_type"] = s.sdcardType.trim()
-        }
-        if (s.rootMethod.isNotBlank()) overrides["ro.aemu.root_method"] = s.rootMethod
         
         if (listOf("system/build.prop", "vendor/build.prop").any { runCatching { File(paths.root, it).readText() }.getOrDefault("").contains("persist.miui.density_v2") }) overrides["persist.miui.density_v2"] = s.density.toString()
         
@@ -2659,7 +2622,6 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
     }
 
     private fun afterBoot() {
-        runCatching { installPendingApk() }.onFailure { log("install: pending APK check failed: ${it.message}") }
         val r = guestRunner
         if (LegacyFirmware.isPreRelease(img.release)) {   
             runCatching {
@@ -3546,30 +3508,6 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
 
     fun installApk(apkOnSdcard: String): String = guestShell("pm install -r $apkOnSdcard", 600_000)
 
-    /** Install an APK/bundle staged in the guest while the VM was stopped (library Install APK menu). */
-    private fun installPendingApk() {
-        if (recoveryMode) return
-        val pkg = File(paths.root, STAGED_PKG_PATH.removePrefix("/"))
-        if (pkg.isFile && pkg.length() > 0) {
-            log("install: pending APK/bundle (${pkg.length() / 1024} KB) found, installing")
-            val out = runCatching { pkg.inputStream().use { installApkBundleFrom(it, pkg.name) } }.getOrElse { it.toString() }
-            val ok = out.contains("Success")
-            log(if (ok) "install: pending APK/bundle installed" else "install: pending APK/bundle failed: " + (out.trim().lines().lastOrNull()?.take(200) ?: "?"))
-            runCatching { pkg.delete() }
-            if (ok) runCatching { TreeFixer(ctx, paths, img, ::log).seedOwners() }
-            return
-        }
-        val apk = File(paths.root, STAGED_APK_PATH.removePrefix("/"))
-        if (!apk.isFile || apk.length() == 0L) return
-        log("install: pending APK (${apk.length() / 1024} KB) found, installing")
-        runCatching { android.system.Os.chmod(apk.absolutePath, "644".toInt(8)) }
-        val out = runCatching { guestShell("pm install -r $STAGED_APK_PATH", 300_000) }.getOrElse { it.toString() }
-        val ok = out.contains("Success")
-        log(if (ok) "install: pending APK installed" else "install: pending APK failed: " + (out.trim().lines().lastOrNull()?.take(200) ?: "?"))
-        runCatching { apk.delete() }
-        if (ok) runCatching { TreeFixer(ctx, paths, img, ::log).seedOwners() }
-    }
-
     /**
      * Stage an APK inside the guest's own filesystem and install it from there.
      *
@@ -3579,127 +3517,17 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
      * installd cannot read/parse it. /data/local/tmp is a real guest directory and is
      * the path the project's guest tests install from after a chmod 0644.
      */
-    fun installApkFrom(input: InputStream): String = installApkBundleFrom(input, null)
-
-    /**
-     * Stage a picked APK, APKS or XAPK and install it.
-     *
-     * APKS/XAPK files are zips holding base.apk plus split_*.apk entries (and, for
-     * XAPK, .obb files): those are extracted and installed together with
-     * `pm install-multiple` (Android 5.0+), OBBs are copied to
-     * /sdcard/Android/obb/<package>/. Anything that is not a zip is treated as a
-     * single APK, exactly as before.
-     */
-    fun installApkBundleFrom(input: InputStream, displayName: String?): String {
-        val pkg = File(paths.root, STAGED_PKG_PATH.removePrefix("/"))
-        val incoming = File(paths.root, STAGED_PKG_PATH.removePrefix("/") + ".incoming")
-        pkg.parentFile?.mkdirs()
-        runCatching { incoming.delete() }
-        input.use { i -> FileOutputStream(incoming).use { o -> i.copyTo(o) } }
-        runCatching { pkg.delete() }
-        if (!incoming.renameTo(pkg)) { incoming.copyTo(pkg, overwrite = true); incoming.delete() }
-        runCatching { android.system.Os.chmod(pkg.absolutePath, "644".toInt(8)) }
-        val isZip = runCatching {
-            pkg.inputStream().use { s ->
-                val h = ByteArray(4); val n = s.read(h)
-                n >= 4 && h[0] == 'P'.code.toByte() && h[1] == 'K'.code.toByte() && h[2] == 3.toByte() && h[3] == 4.toByte()
-            }
-        }.getOrDefault(false)
-        if (!isZip) {
-            val apk = File(paths.root, STAGED_APK_PATH.removePrefix("/"))
-            runCatching { if (apk.exists()) apk.delete(); pkg.renameTo(apk) }
-            runCatching { android.system.Os.chmod(apk.absolutePath, "644".toInt(8)) }
-            val out = guestShell("pm install -r $STAGED_APK_PATH", 300_000)
-            if (out.contains("Success")) runCatching { apk.delete() }
-            return out
-        }
-        return installBundle(pkg, displayName)
-    }
-
-    private fun installBundle(pkg: File, displayName: String?): String {
-        val dir = File(paths.root, STAGED_BUNDLE_DIR.removePrefix("/"))
-        dir.deleteRecursively(); dir.mkdirs()
-        val apks = ArrayList<File>()
-        val obbs = ArrayList<Pair<String, File>>()
-        val zip = runCatching { java.util.zip.ZipFile(pkg) }.getOrElse {
-            log("install: cannot open bundle ${displayName ?: pkg.name}: ${it.message}")
-            dir.deleteRecursively()
-            return it.toString()
-        }
-        try {
-            zip.use { z ->
-                for (e in z.entries().toList()) {
-                    if (e.isDirectory) continue
-                    val baseName = e.name.replace('\\', '/').substringAfterLast('/')
-                    val lower = baseName.lowercase()
-                    val isApk = lower.endsWith(".apk")
-                    val isObb = lower.endsWith(".obb")
-                    if (!isApk && !isObb) continue
-                    val safe = baseName.map { if (it.isLetterOrDigit() || it in "._-") it else '_' }.joinToString("")
-                    if (safe.isBlank()) continue
-                    val dest = File(dir, safe)
-                    z.getInputStream(e).use { i -> FileOutputStream(dest).use { o -> i.copyTo(o) } }
-                    runCatching { android.system.Os.chmod(dest.absolutePath, "644".toInt(8)) }
-                    if (isApk) apks.add(dest) else obbs.add(e.name to dest)
-                }
-            }
-        } catch (t: Throwable) {
-            log("install: bundle extract failed: ${t.message}")
-            dir.deleteRecursively()
-            return t.toString()
-        }
-        if (apks.isEmpty()) {
-            log("install: no APK found in bundle ${displayName ?: pkg.name}")
-            dir.deleteRecursively()
-            return "Failure [no APK in bundle]"
-        }
-        val base = apks.firstOrNull { it.name.equals("base.apk", true) } ?: apks.maxByOrNull { it.length() }
-        val ordered = listOfNotNull(base) + apks.filter { it != base }
-        val guestDir = STAGED_BUNDLE_DIR + "/"
-        val out: String
-        if (ordered.size == 1 || img.api < 21) {
-            if (ordered.size > 1) log("install: ${ordered.size} APKs in bundle but this firmware (API ${img.api}) cannot install splits, installing base.apk only")
-            out = guestShell("pm install -r $guestDir${base!!.name}", 300_000)
-        } else {
-            log("install: ${ordered.size} APKs in bundle, installing together")
-            out = guestShell("pm install-multiple -r " + ordered.joinToString(" ") { guestDir + it.name }, 600_000)
-        }
-        val ok = out.contains("Success")
-        if (ok) {
-            installObbs(obbs, base)
-            runCatching { pkg.delete() }
-            dir.deleteRecursively()
-        }
-        return out
-    }
-
-    private fun installObbs(obbs: List<Pair<String, File>>, base: File?) {
-        if (obbs.isEmpty()) return
-        val pkgName = runCatching {
-            val pi = if (android.os.Build.VERSION.SDK_INT >= 33) ctx.packageManager.getPackageArchiveInfo(base?.absolutePath ?: "", android.content.pm.PackageManager.PackageInfoFlags.of(0))
-            else @Suppress("DEPRECATION") ctx.packageManager.getPackageArchiveInfo(base?.absolutePath ?: "", 0)
-            pi?.packageName
-        }.getOrNull()
-        val sdRoot = Sdcard.hostDir(paths) ?: File(paths.root, "sdcard")
-        for ((entryName, staged) in obbs) {
-            val seg = entryName.replace('\\', '/').split('/')
-            val obbIdx = seg.indexOfFirst { it.equals("obb", true) }
-            val entryPkg = if (obbIdx >= 0 && obbIdx + 1 < seg.size) seg[obbIdx + 1] else null
-            val targetPkg = pkgName ?: entryPkg?.takeIf { it.isNotBlank() }
-            if (targetPkg == null) { log("install: OBB ${staged.name} skipped, package unknown"); continue }
-            val dest = File(sdRoot, "Android/obb/$targetPkg/${staged.name}")
-            dest.parentFile?.mkdirs()
-            runCatching {
-                staged.copyTo(dest, overwrite = true)
-                log("install: OBB ${staged.name} -> /sdcard/Android/obb/$targetPkg/")
-            }.onFailure { log("install: OBB ${staged.name} copy failed: ${it.message}") }
-        }
+    fun installApkFrom(input: InputStream): String {
+        val apk = File(paths.root, STAGED_APK_PATH.removePrefix("/"))
+        apk.parentFile?.mkdirs()
+        if (apk.exists() && !apk.delete()) apk.writeBytes(ByteArray(0))
+        input.use { i -> FileOutputStream(apk).use { o -> i.copyTo(o) } }
+        runCatching { android.system.Os.chmod(apk.absolutePath, "644".toInt(8)) }
+        return guestShell("pm install -r $STAGED_APK_PATH", 300_000)
     }
 
     companion object {
         const val STAGED_APK_PATH = "/data/local/tmp/aemu-install.apk"
-        const val STAGED_PKG_PATH = "/data/local/tmp/aemu-install.pkg"
-        const val STAGED_BUNDLE_DIR = "/data/local/tmp/aemu-apks"
     }
 
     private fun pidOf(p: Process): Int? {

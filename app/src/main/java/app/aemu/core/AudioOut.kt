@@ -85,7 +85,7 @@ class AudioOut(
                         var off = 0
                         val until = SystemClock.uptimeMillis() + 1000
                         while (off < n && !stop) {
-                            val w = runCatching { t.write(buf, off, n - off, AudioTrack.WRITE_NON_BLOCKING) }.getOrDefault(-2)
+                            val w = t.write(buf, off, n - off, AudioTrack.WRITE_NON_BLOCKING)
                             if (w > 0) off += w
                             else if (w < 0) { runCatching { t.release() }; track = null; break }
                             else if (SystemClock.uptimeMillis() > until) break

@@ -36,7 +36,6 @@ import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material.icons.rounded.List
-import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroupDefaults
@@ -405,18 +404,7 @@ private fun StorageAccessCard() {
         Card(modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer, contentColor = MaterialTheme.colorScheme.onTertiaryContainer)) {
             Box(Modifier.fillMaxWidth().padding(20.dp)) {
                 Column(Modifier.fillMaxWidth()) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(end = 32.dp)
-                    ) {
-                        Icon(
-                            Icons.Rounded.Warning,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onTertiaryContainer,
-                            modifier = Modifier.padding(end = 8.dp).size(20.dp)
-                        )
-                        Text(stringResource(R.string.storage_title), style = MaterialTheme.typography.titleMedium)
-                    }
+                    Text(stringResource(R.string.storage_title), modifier = Modifier.padding(end = 32.dp), style = MaterialTheme.typography.titleMedium)
                     Spacer(Modifier.height(4.dp))
                     Text(stringResource(R.string.storage_text), style = MaterialTheme.typography.bodyMedium)
                     Spacer(Modifier.height(12.dp))

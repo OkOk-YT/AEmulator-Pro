@@ -1,8 +1,6 @@
 
 package app.aemu.ui
 
-import android.content.Context
-import android.hardware.display.DisplayManager
 import app.aemu.core.userMessage
 import app.aemu.R
 import androidx.compose.ui.res.stringResource
@@ -56,8 +54,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import app.aemu.core.CamConfig
-import app.aemu.core.CameraMediaStore
 import app.aemu.core.CdmaMode
 import app.aemu.core.CpuInfo
 import app.aemu.core.Engine
@@ -96,12 +92,7 @@ private fun ramText(mb: Int): String =
 fun SettingsSheet(img: GuestImage, onDismiss: () -> Unit, onSave: (VmSettings, String) -> Unit) {
     var s by remember { mutableStateOf(img.settings) }
     var name by remember { mutableStateOf(img.name) }
-    var hzCustom by remember(img.id) { mutableStateOf(s.fbHz % 10 != 0) }
     val ctx = LocalContext.current
-    val hostHz = remember {
-        val dm = ctx.getSystemService(Context.DISPLAY_SERVICE) as? DisplayManager
-        dm?.displays?.firstOrNull()?.refreshRate?.roundToInt()?.takeIf { it in 30..240 } ?: 60
-    }
     
     val wifiOffered = WifiEmu.offered(img.copy(settings = s))
     val wifiOk = !(s.wifi && wifiOffered) || (WifiEmu.cleanSsid(s.wifiSsid).isNotEmpty() && WifiEmu.passwordValid(s.wifiPassword))
@@ -163,38 +154,9 @@ fun SettingsSheet(img: GuestImage, onDismiss: () -> Unit, onSave: (VmSettings, S
                     NumField(stringResource(R.string.vs_dpi), s.density, Modifier.weight(1f)) { s = s.copy(density = it.coerceIn(96, 640), hostResolution = false) }
                 }
                 Spacer(Modifier.height(8.dp))
+                NumField(stringResource(R.string.vs_fb_hz), s.fbHz, Modifier.fillMaxWidth()) { s = s.copy(fbHz = it.coerceIn(10, 120)) }
                 Text(stringResource(R.string.vs_screen_hint), style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(Modifier.height(8.dp))
-                Text(stringResource(R.string.vs_fb_hz_title), style = MaterialTheme.typography.titleSmall)
-                Row(verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    Text("${s.fbHz} Hz", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
-                    ToggleButton(checked = hzCustom, onCheckedChange = { hzCustom = it }) {
-                        Text(stringResource(R.string.vs_resolution_custom))
-                    }
-                }
-                if (hzCustom) {
-                    NumField(stringResource(R.string.vs_fb_hz), s.fbHz, Modifier.fillMaxWidth()) {
-                        s = s.copy(fbHz = it.coerceIn(10, 120))
-                    }
-                } else {
-                    Slider(
-                        value = s.fbHz.toFloat(),
-                        onValueChange = { s = s.copy(fbHz = it.roundToInt()) },
-                        valueRange = 10f..120f,
-                        steps = 10,
-                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
-                    )
-                }
-                Text(
-                    if (s.fbHz > hostHz) stringResource(R.string.vs_fb_hz_host_warn, hostHz, s.fbHz)
-                    else stringResource(R.string.vs_fb_hz_sub),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (s.fbHz > hostHz) MaterialTheme.colorScheme.error
-                            else MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 6.dp)
-                )
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
                 if (s.hostResolution) Text(stringResource(R.string.vs_host_resolution_sub),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 6.dp))
@@ -281,18 +243,12 @@ fun SettingsSheet(img: GuestImage, onDismiss: () -> Unit, onSave: (VmSettings, S
             if (img.api >= 34) Toggle(stringResource(R.string.vs_art_boot_image), stringResource(R.string.vs_art_boot_image_sub), s.useArtBootImage) { s = s.copy(useArtBootImage = it) }
             if (img.api >= 34) Toggle(stringResource(R.string.vs_no_watchdog), stringResource(R.string.vs_no_watchdog_sub), s.disableWatchdog) { s = s.copy(disableWatchdog = it) }
             if (img.api in 29..33) Toggle(stringResource(R.string.vs_skip_perm_wait), stringResource(R.string.vs_skip_perm_wait_sub), s.skipPermissionWait) { s = s.copy(skipPermissionWait = it) }
-            if (img.api >= 27) Toggle(stringResource(R.string.vs_spoof_treble), stringResource(R.string.vs_spoof_treble_sub), s.spoofTreble) { s = s.copy(spoofTreble = it) }
-            if (img.api >= 27) Toggle(stringResource(R.string.vs_spoof_sar), stringResource(R.string.vs_spoof_sar_sub), s.spoofSystemAsRoot) { s = s.copy(spoofSystemAsRoot = it) }
             if (wifiOffered) {
                 Toggle(stringResource(R.string.vs_wifi), stringResource(R.string.vs_wifi_sub), s.wifi) { s = s.copy(wifi = it) }
                 if (s.wifi) WifiFields(s) { s = it }
             }
-            val cameraUi = img.engine == Engine.N64 || (img.engine == Engine.KK && img.api in 14..25)
-            if (cameraUi) {
-                if (img.engine != Engine.N64) {
-                    Toggle(stringResource(R.string.vs_camera), stringResource(R.string.vs_camera_sub), s.camera) { s = s.copy(camera = it) }
-                }
-                if (img.engine == Engine.N64 || s.camera) CameraSourceSection(img, s) { s = it }
+            if (img.api in 14..25) {
+                Toggle(stringResource(R.string.vs_camera), stringResource(R.string.vs_camera_sub), s.camera) { s = s.copy(camera = it) }
             }
             if (img.api in 14..25) {
                 Toggle(stringResource(R.string.vs_microphone), stringResource(R.string.vs_microphone_sub), s.microphone) { s = s.copy(microphone = it) }
@@ -394,32 +350,6 @@ fun SettingsSheet(img: GuestImage, onDismiss: () -> Unit, onSave: (VmSettings, S
                 supportingText = stringResource(R.string.vs_spoof_storage_sub),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 sanitize = { it.filter(Char::isDigit).take(4) }) { s = s.copy(spoofStorageGb = it) }
-            EditableSetting(stringResource(R.string.vs_spoof_ddr), s.spoofDdr,
-                supportingText = stringResource(R.string.vs_spoof_ddr_sub),
-                sanitize = { VmSettings.cleanToken(it, 64) }) { s = s.copy(spoofDdr = it) }
-            EditableSetting(stringResource(R.string.vs_spoof_ufs), s.spoofUfs,
-                supportingText = stringResource(R.string.vs_spoof_ufs_sub),
-                sanitize = { VmSettings.cleanToken(it, 64) }) { s = s.copy(spoofUfs = it) }
-            RootMethodPicker(s.rootMethod) { s = s.copy(rootMethod = it) }
-
-            Spacer(Modifier.height(8.dp))
-            Text(stringResource(R.string.vs_sdcard), style = MaterialTheme.typography.titleMedium)
-            EditableSetting(stringResource(R.string.vs_sdcard_size), s.sdcardSizeGb,
-                supportingText = stringResource(R.string.vs_sdcard_size_sub),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                sanitize = { it.filter(Char::isDigit).take(4) }) { s = s.copy(sdcardSizeGb = it) }
-            EditableSetting(stringResource(R.string.vs_sdcard_brand), s.sdcardBrand,
-                supportingText = stringResource(R.string.vs_sdcard_brand_sub),
-                sanitize = { VmSettings.cleanToken(it, 32) }) { s = s.copy(sdcardBrand = it) }
-            EditableSetting(stringResource(R.string.vs_sdcard_type), s.sdcardType,
-                supportingText = stringResource(R.string.vs_sdcard_type_sub),
-                sanitize = { VmSettings.cleanToken(it, 32) }) { s = s.copy(sdcardType = it) }
-            EditableSetting(stringResource(R.string.vs_sdcard_folder), s.sdcardFolder,
-                supportingText = stringResource(R.string.vs_sdcard_folder_sub),
-                sanitize = { VmSettings.cleanText(it, 512) }) { s = s.copy(sdcardFolder = it) }
-            EditableSetting(stringResource(R.string.vs_sdcard_image), s.sdcardImage,
-                supportingText = stringResource(R.string.vs_sdcard_image_sub),
-                sanitize = { VmSettings.cleanText(it, 512) }) { s = s.copy(sdcardImage = it) }
 
             Spacer(Modifier.height(8.dp))
             Text(stringResource(R.string.vs_advanced), style = MaterialTheme.typography.titleMedium)
@@ -588,31 +518,6 @@ private fun MemoryModePicker(mode: MemoryMode, set: (MemoryMode) -> Unit) {
 
 
 @Composable
-private fun RootMethodPicker(method: String, set: (String) -> Unit) {
-    var open by remember { mutableStateOf(false) }
-    val labels = listOf(R.string.vs_root_default, R.string.vs_root_none, R.string.vs_root_magisk, R.string.vs_root_supersu, R.string.vs_root_chainsdd)
-        .map { stringResource(it) }
-    val current = VmSettings.ROOT_METHODS.indexOf(VmSettings.cleanRootMethod(method)).coerceAtLeast(0)
-    ListItem(
-        headlineContent = { Text(stringResource(R.string.vs_root_method)) },
-        supportingContent = { Text(labels[current]) },
-        trailingContent = {
-            Box {
-                TextButton(onClick = { open = true }) { Text(labels[current]) }
-                DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-                    labels.forEachIndexed { i, label ->
-                        DropdownMenuItem(text = { Text(label) }, onClick = { open = false; set(VmSettings.ROOT_METHODS[i]) })
-                    }
-                }
-            }
-        },
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        modifier = Modifier.fillMaxWidth(),
-    )
-}
-
-
-@Composable
 private fun GyroLockPicker(mode: Int, set: (Int) -> Unit) {
     var open by remember { mutableStateOf(false) }
     val labels = listOf(R.string.vs_gyro_disabled, R.string.vs_gyro_0, R.string.vs_gyro_180, R.string.vs_gyro_none)
@@ -682,93 +587,6 @@ private fun HardwarePicker(value: String, set: (String) -> Unit) {
         },
         onSave = set,
     )
-}
-
-@Composable
-private fun CameraSourceSection(img: GuestImage, s: VmSettings, set: (VmSettings) -> Unit) {
-    val ctx = LocalContext.current
-    var menu by remember { mutableStateOf(false) }
-    var patternMenu by remember { mutableStateOf(false) }
-    val pickImage = rememberSingleFilePicker { uri ->
-        if (uri == null) return@rememberSingleFilePicker
-        val name = CameraMediaStore.save(ctx, img.id, uri, "image")
-        if (name != null) {
-            if (s.cameraImage.isNotBlank() && s.cameraImage != name) CameraMediaStore.delete(ctx, s.cameraImage)
-            set(s.copy(cameraImage = name, cameraSource = CamConfig.IMAGE))
-        }
-    }
-    val pickVideo = rememberSingleFilePicker { uri ->
-        if (uri == null) return@rememberSingleFilePicker
-        val name = CameraMediaStore.save(ctx, img.id, uri, "video")
-        if (name != null) {
-            if (s.cameraVideo.isNotBlank() && s.cameraVideo != name) CameraMediaStore.delete(ctx, s.cameraVideo)
-            set(s.copy(cameraVideo = name, cameraSource = CamConfig.VIDEO))
-        }
-    }
-    val sourceLabel = when (s.cameraSource) {
-        CamConfig.PHONE -> R.string.cam_source_phone
-        CamConfig.IMAGE -> R.string.cam_source_image
-        CamConfig.VIDEO -> R.string.cam_source_video
-        else -> R.string.cam_source_pattern
-    }
-    Column(Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.cam_source), style = MaterialTheme.typography.titleSmall)
-        Spacer(Modifier.height(6.dp))
-        Box(Modifier.fillMaxWidth()) {
-            OutlinedButton(onClick = { menu = true }, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(sourceLabel), modifier = Modifier.weight(1f), maxLines = 1)
-                Text("▾")
-            }
-            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                listOf(CamConfig.PHONE to R.string.cam_source_phone, CamConfig.IMAGE to R.string.cam_source_image,
-                    CamConfig.VIDEO to R.string.cam_source_video, CamConfig.PATTERN to R.string.cam_source_pattern)
-                    .forEach { (id, label) ->
-                        DropdownMenuItem(
-                            text = { Text(stringResource(label), fontWeight = if (id == s.cameraSource) FontWeight.Bold else null) },
-                            onClick = { set(s.copy(cameraSource = id)); menu = false },
-                        )
-                    }
-            }
-        }
-        Text(stringResource(R.string.cam_source_hint), style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
-        when (s.cameraSource) {
-            CamConfig.IMAGE -> ListItem(
-                headlineContent = { Text(stringResource(R.string.cam_pick_image)) },
-                supportingContent = { Text(if (s.cameraImage.isBlank()) "—" else s.cameraImage, maxLines = 1) },
-                trailingContent = { TextButton(onClick = { pickImage.launch(arrayOf("image/*")) }) { Text(stringResource(R.string.cam_pick_image)) } },
-                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-            )
-            CamConfig.VIDEO -> ListItem(
-                headlineContent = { Text(stringResource(R.string.cam_pick_video)) },
-                supportingContent = { Text(if (s.cameraVideo.isBlank()) "—" else s.cameraVideo, maxLines = 1) },
-                trailingContent = { TextButton(onClick = { pickVideo.launch(arrayOf("video/*")) }) { Text(stringResource(R.string.cam_pick_video)) } },
-                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-            )
-            CamConfig.PATTERN -> {
-                val patternLabel = when (s.cameraPattern) {
-                    1 -> R.string.cam_pattern_gradient
-                    2 -> R.string.cam_pattern_grid
-                    else -> R.string.cam_pattern_bars
-                }
-                Box(Modifier.fillMaxWidth()) {
-                    OutlinedButton(onClick = { patternMenu = true }, modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(patternLabel), modifier = Modifier.weight(1f), maxLines = 1)
-                        Text("▾")
-                    }
-                    DropdownMenu(expanded = patternMenu, onDismissRequest = { patternMenu = false }) {
-                        listOf(0 to R.string.cam_pattern_bars, 1 to R.string.cam_pattern_gradient, 2 to R.string.cam_pattern_grid)
-                            .forEach { (value, label) ->
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(label), fontWeight = if (value == s.cameraPattern) FontWeight.Bold else null) },
-                                    onClick = { set(s.copy(cameraPattern = value)); patternMenu = false },
-                                )
-                            }
-                    }
-                }
-            }
-        }
-    }
 }
 
 @Composable

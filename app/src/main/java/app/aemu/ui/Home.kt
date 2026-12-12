@@ -34,7 +34,6 @@ import androidx.compose.material.icons.rounded.CreateNewFolder
 import androidx.compose.material.icons.rounded.FileOpen
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.InstallMobile
 import androidx.compose.material.icons.rounded.Inventory2
 import androidx.compose.material.icons.rounded.List
 import androidx.compose.material.icons.rounded.MoreVert
@@ -96,7 +95,6 @@ fun MachineCard(
     onReset: () -> Unit,
     onDelete: () -> Unit,
     onMoveToFolder: (() -> Unit)? = null,
-    onInstallApk: (() -> Unit)? = null,
     isPinned: Boolean = false,
     onTogglePin: () -> Unit = {},
     active: Boolean = false,

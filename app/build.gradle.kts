@@ -57,8 +57,8 @@ android {
         applicationId = "app.aemu.pro"  
         minSdk = 26
         targetSdk = 35
-        versionCode = 334
-        versionName = "0.0.0.3.34"  
+        versionCode = 333
+        versionName = "0.0.0.3.33"  
         ndk { abiFilters += listOf("arm64-v8a") }
     }
 

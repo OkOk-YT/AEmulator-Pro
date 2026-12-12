@@ -5,7 +5,7 @@ internal object PartitionNames {
     private val SYSTEM = Regex("(?i)system(\\.ext4)?\\.img(\\.ext4)?|system_image\\.img|system\\.raw\\.img|system\\.rfs|factoryfs(\\.img|\\.rfs)?|system_signed(\\.img)?|system_a\\.(img|bin)")
     private val BOOT = Regex("(?i)boot(\\.img|_signed(\\.img)?)|boot_a\\.(img|bin)")
     private val OEM = Regex("(?i)oem(\\.ext4)?\\.img(\\.ext4)?|oem_signed(\\.img)?|oem\\.rfs|oem_a\\.(img|bin)")
-    private val VENDOR = Regex("(?i)vendor(\\.ext4)?\\.img(\\.ext4)?|vendor_a\\.(img|bin)(\\.ext4)?")
+    private val VENDOR = Regex("(?i)vendor(\\.ext4)?\\.img|vendor_a\\.(img|bin)")
     
     private val EXTRA = Regex("(?i)(product|system_ext|odm|mi_ext|vgc|prism|optics|my_[a-z0-9]+)(_[ab])?(\\.ext4|\\.erofs|\\.f2fs)?\\.img(\\.ext4)?(\\.lz4)?")
     private val RECOVERY = Regex("(?i)recovery(\\.img|_signed(\\.img)?)(\\.lz4)?|recovery\\.(emmc|mmc)\\.win")
@@ -99,6 +99,6 @@ internal object PartitionNames {
     fun isDiskImageName(base: String): Boolean {
         val b = base.replace('\\', '/').substringAfterLast('/').lowercase()
         if (!b.contains('.')) return true
-        return b.substringAfterLast('.') in setOf("img", "bin", "raw", "disk", "dd", "ext4", "erofs", "f2fs")
+        return b.substringAfterLast('.') in setOf("img", "bin", "raw", "disk", "dd")
     }
 }

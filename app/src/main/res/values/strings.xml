@@ -56,18 +56,6 @@
     <string name="back">Back</string>
     <string name="boot_minimize">Minimize the boot screen (tap the pill to show it again)</string>
     <string name="browser_unavailable">No browser is available to open this link.</string>
-    <string name="cam_pattern">Pattern</string>
-    <string name="cam_pattern_bars">Colour bars</string>
-    <string name="cam_pattern_gradient">Gradient</string>
-    <string name="cam_pattern_grid">Moving grid</string>
-    <string name="cam_pick_image">Choose image</string>
-    <string name="cam_pick_video">Choose video</string>
-    <string name="cam_source">Camera source</string>
-    <string name="cam_source_hint">Feeds both guest cameras. Applies at the next VM start.</string>
-    <string name="cam_source_image">Image</string>
-    <string name="cam_source_pattern">Test pattern</string>
-    <string name="cam_source_phone">Phone camera</string>
-    <string name="cam_source_video">Video</string>
     <string name="camera_permission_denied">Camera permission denied. The ROM boots without access to the host camera; grant it in Android app settings and fully restart the VM to try again.</string>
     <string name="cancel">Cancel</string>
     <string name="catalog_back_sections">Back to sections</string>
@@ -178,7 +166,6 @@
     <string name="m_install_apk_done_desc">The app is now installed in the guest.</string>
     <string name="m_install_apk_failed">Installation failed</string>
     <string name="m_install_apk_failed_desc">The package manager could not install this APK.</string>
-    <string name="m_install_apk_staged">APK staged — it will be installed on the next VM start</string>
     <string name="m_launch_activity">Activity launcher</string>
     <string name="m_launch_activity_component">Component</string>
     <string name="m_launch_activity_hint">Search packages</string>
@@ -453,40 +440,12 @@
     <string name="vs_disable_google_sub">After a full restart, disables detected Google apps, Play Store, Play Services and Google account components. Launchers, keyboards, WebView and critical system components are kept. The setup wizard is controlled separately. Apps that need Google services may stop working. Turning this off restores only apps disabled by this option; APKs and app data are not deleted.</string>
     <string name="vs_dpi">DPI</string>
     <string name="vs_fb_hz">Refresh rate (Hz)</string>
-    <string name="vs_fb_hz_host_warn">Your phone\'s display tops out at %1$d Hz. The guest will report %2$d Hz but can only render at %1$d Hz.</string>
-    <string name="vs_fb_hz_sub">Rate the guest reports and draws at. Applies at the next full VM boot.</string>
-    <string name="vs_fb_hz_title">Screen refresh rate</string>
     <string name="vs_spoof_soc">Spoof SoC</string>
     <string name="vs_spoof_soc_sub">Reported to the guest as the chipset/board name.</string>
     <string name="vs_spoof_gpu">Spoof GPU model</string>
     <string name="vs_spoof_gpu_sub">Reported to the guest as the graphics model.</string>
     <string name="vs_spoof_storage">Spoof storage size (GB)</string>
     <string name="vs_spoof_storage_sub">Reported to the guest as the total storage in GB.</string>
-    <string name="vs_spoof_ddr">Spoof RAM chip (DDR)</string>
-    <string name="vs_spoof_ddr_sub">Reported as ro.boot.hardware.ddr, e.g. LPDDR4X or LPDDR5.</string>
-    <string name="vs_spoof_ufs">Spoof storage chip (UFS)</string>
-    <string name="vs_spoof_ufs_sub">Reported as ro.boot.hardware.ufs, e.g. UFS3.1.</string>
-    <string name="vs_spoof_treble">Spoof Project Treble</string>
-    <string name="vs_spoof_treble_sub">Report ro.treble.enabled=true and the matching VNDK version (Android 8.1+).</string>
-    <string name="vs_spoof_sar">Spoof system-as-root</string>
-    <string name="vs_spoof_sar_sub">Report ro.build.system_root_image=true (Android 8.1+).</string>
-    <string name="vs_sdcard">SD card</string>
-    <string name="vs_sdcard_size">SD card size (GB)</string>
-    <string name="vs_sdcard_size_sub">Reported size; with .img backing a sparse image of this size is created.</string>
-    <string name="vs_sdcard_brand">SD card brand</string>
-    <string name="vs_sdcard_brand_sub">e.g. SanDisk, Samsung, Kingston.</string>
-    <string name="vs_sdcard_type">SD card type</string>
-    <string name="vs_sdcard_type_sub">e.g. microSDXC, microSDHC, SDUC.</string>
-    <string name="vs_sdcard_folder">SD card folder</string>
-    <string name="vs_sdcard_folder_sub">Host folder used for the SD card contents. Empty = automatic folder.</string>
-    <string name="vs_sdcard_image">SD card image (.img)</string>
-    <string name="vs_sdcard_image_sub">Optional .img backing file on the host (created sparse at the size above). Empty = folder only.</string>
-    <string name="vs_root_method">Root method</string>
-    <string name="vs_root_default">Firmware default</string>
-    <string name="vs_root_none">None</string>
-    <string name="vs_root_magisk">Magisk</string>
-    <string name="vs_root_supersu">SuperSU (4.3-7.1)</string>
-    <string name="vs_root_chainsdd">ChainsDD Superuser (1.5-4.2)</string>
     <string name="vs_dual_sim">Dual SIM</string>
     <string name="vs_dual_sim_sub">A second fake SIM card. Only firmware built for two SIMs uses it (many Samsung and MediaTek ones). Applies at the next start.</string>
     <string name="vs_fixed_2x">Android 2.x uses a fixed 480×800 screen at 240 dpi.</string>

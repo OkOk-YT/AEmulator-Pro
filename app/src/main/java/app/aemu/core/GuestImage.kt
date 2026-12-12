@@ -46,10 +46,6 @@ data class VmSettings(
     val hostBattery: Boolean = true,
     
     val camera: Boolean = false,
-    val cameraSource: String = "phone",
-    val cameraImage: String = "",
-    val cameraVideo: String = "",
-    val cameraPattern: Int = 0,
     
     val microphone: Boolean = false,
     
@@ -64,7 +60,6 @@ data class VmSettings(
     
     val gyroLock: Int = GyroLock.DISABLED,
     val hostResolution: Boolean = false,
-    val foldablePosture: Int = FoldablePosture.FLAT.id,
     val skipSetupWizard: Boolean = false,
     val disableGoogleApps: Boolean = false,
     val mtMode: Int = 0,
@@ -143,26 +138,6 @@ data class VmSettings(
     val spoofGpu: String = "",
 
     val spoofStorageGb: String = "",
-
-    val spoofDdr: String = "",
-
-    val spoofUfs: String = "",
-
-    val spoofTreble: Boolean = false,
-
-    val spoofSystemAsRoot: Boolean = false,
-
-    val sdcardSizeGb: String = "",
-
-    val sdcardBrand: String = "",
-
-    val sdcardType: String = "",
-
-    val sdcardFolder: String = "",
-
-    val sdcardImage: String = "",
-
-    val rootMethod: String = "",
 ) {
     fun toJson(): JSONObject = JSONObject()
         .put("width", width).put("height", height).put("density", density)
@@ -178,12 +153,10 @@ data class VmSettings(
         .put("vibration", vibration)
         .put("hostBattery", hostBattery)
         .put("camera", camera)
-        .put("cameraSource", CamConfig.sanitize(cameraSource)).put("cameraImage", cameraImage)
-        .put("cameraVideo", cameraVideo).put("cameraPattern", cameraPattern.coerceIn(0, 2))
         .put("microphone", microphone)
         .put("bluetooth", bluetooth)
         .put("sfTombstone", sfTombstone)
-        .put("motionSensors", motionSensors).put("disableSensors", disableSensors).put("guestNavBar", guestNavBar).put("gyroLock", gyroLock).put("hostResolution", hostResolution).put("foldablePosture", foldablePosture)
+        .put("motionSensors", motionSensors).put("disableSensors", disableSensors).put("guestNavBar", guestNavBar).put("gyroLock", gyroLock).put("hostResolution", hostResolution)
         .put("skipSetupWizard", skipSetupWizard)
         .put("disableGoogleApps", disableGoogleApps)
         .put("ramMb", ramMb).put("radio", radio).put("imei", imei).put("serial", serial).put("kernel", kernel).put("kernelBranch", kernelBranch).put("kernelCommit", kernelCommit).put("kernelUser", kernelUser).put("kernelHost", kernelHost).put("kernelCompiler", kernelCompiler).put("kernelBuild", kernelBuild).put("kernelFlags", kernelFlags).put("kernelDate", kernelDate).put("baseband", baseband).put("networkType", networkType).apply { if (cdma != null) put("cdma", cdma) }.put("qemuArgs", qemuArgs).put("straceServices", straceServices)
@@ -196,9 +169,6 @@ data class VmSettings(
         .put("skipPermissionWait", skipPermissionWait)
         .put("useArtBootImage", useArtBootImage)
         .put("spoofSoc", spoofSoc).put("spoofGpu", spoofGpu).put("spoofStorageGb", spoofStorageGb)
-        .put("spoofDdr", spoofDdr).put("spoofUfs", spoofUfs).put("spoofTreble", spoofTreble).put("spoofSystemAsRoot", spoofSystemAsRoot)
-        .put("sdcardSizeGb", sdcardSizeGb).put("sdcardBrand", sdcardBrand).put("sdcardType", sdcardType)
-        .put("sdcardFolder", sdcardFolder).put("sdcardImage", sdcardImage).put("rootMethod", rootMethod)
 
     companion object {
         const val NAV_DEFAULT = "back,home,recents,menu"
@@ -219,11 +189,6 @@ data class VmSettings(
         const val HARDWARE_MAX = 32
         fun cleanHardware(v: String): String =
             v.filter { it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' || it == '_' || it == '-' || it == '.' }.take(HARDWARE_MAX)
-
-        val ROOT_METHODS = listOf("", "none", "magisk", "supersu", "chainsdd")
-
-        fun cleanRootMethod(v: String): String =
-            when (v.trim().lowercase()) { "none", "magisk", "supersu", "chainsdd" -> v.trim().lowercase(); else -> "" }
 
         const val DEFAULT_KERNEL = "3.0.31-aemu"
         const val DEFAULT_BASEBAND = "AEmulator"
@@ -333,10 +298,6 @@ data class VmSettings(
                 vibration = o.optBoolean("vibration", d.vibration),
                 hostBattery = o.optBoolean("hostBattery", d.hostBattery),
                 camera = o.optBoolean("camera", d.camera),
-                cameraSource = CamConfig.sanitize(o.optString("cameraSource", d.cameraSource)),
-                cameraImage = o.optString("cameraImage", d.cameraImage),
-                cameraVideo = o.optString("cameraVideo", d.cameraVideo),
-                cameraPattern = o.optInt("cameraPattern", d.cameraPattern).coerceIn(0, 2),
                 microphone = o.optBoolean("microphone", d.microphone),
                 bluetooth = o.optBoolean("bluetooth", d.bluetooth),
                 sfTombstone = o.optBoolean("sfTombstone", d.sfTombstone),
@@ -345,7 +306,6 @@ data class VmSettings(
                 guestNavBar = o.optBoolean("guestNavBar", d.guestNavBar),
                 gyroLock = GyroLock.sanitize(o.optInt("gyroLock", GyroLock.DISABLED)),
                 hostResolution = o.optBoolean("hostResolution", false),
-                foldablePosture = FoldablePosture.fromId(o.optInt("foldablePosture", d.foldablePosture)).id,
                 skipSetupWizard = o.optBoolean("skipSetupWizard", d.skipSetupWizard),
                 disableGoogleApps = o.optBoolean("disableGoogleApps", false),
                 mtMode = o.optInt("mtMode", d.mtMode),
@@ -387,16 +347,6 @@ data class VmSettings(
                 spoofSoc = cleanToken(o.optString("spoofSoc", ""), TOKEN_MAX),
                 spoofGpu = cleanToken(o.optString("spoofGpu", ""), TOKEN_MAX),
                 spoofStorageGb = o.optString("spoofStorageGb", "").filter { it in '0'..'9' }.take(4),
-                spoofDdr = cleanToken(o.optString("spoofDdr", ""), 64),
-                spoofUfs = cleanToken(o.optString("spoofUfs", ""), 64),
-                spoofTreble = o.optBoolean("spoofTreble", false),
-                spoofSystemAsRoot = o.optBoolean("spoofSystemAsRoot", false),
-                sdcardSizeGb = o.optString("sdcardSizeGb", "").filter { it in '0'..'9' }.take(4),
-                sdcardBrand = cleanToken(o.optString("sdcardBrand", ""), 32),
-                sdcardType = cleanToken(o.optString("sdcardType", ""), 32),
-                sdcardFolder = cleanText(o.optString("sdcardFolder", ""), 512),
-                sdcardImage = cleanText(o.optString("sdcardImage", ""), 512),
-                rootMethod = cleanRootMethod(o.optString("rootMethod", "")),
             )
         }
     }
