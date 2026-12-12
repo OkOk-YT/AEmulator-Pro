@@ -168,6 +168,7 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.aemu.core.BluetoothPermissions
+import app.aemu.core.FingerprintPreview
 import app.aemu.core.Engine
 import app.aemu.core.GuestLog
 import app.aemu.core.GuestVm
@@ -868,7 +869,9 @@ open class VmActivity : ComponentActivity() {
         }
     }
 
-    private enum class Dlg { NONE, SMS, CALL, WEA, BATTERY, SHELL, DEVICE, THERMAL, NETDEBUG, FOLD }
+    private var fingerprintPreview by mutableStateOf(FingerprintPreview())
+
+    private enum class Dlg { NONE, SMS, CALL, WEA, BATTERY, SHELL, DEVICE, THERMAL, NETDEBUG, FOLD, FINGERPRINT }
 
     
     private var menuOffset by mutableStateOf(Offset.Zero)
@@ -1633,6 +1636,8 @@ open class VmActivity : ComponentActivity() {
                         enabled = running, onClick = { menu = false; activityLauncher = true })
                     DropdownMenuItem(text = { Text(stringResource(R.string.m_device)) }, leadingIcon = { Icon(Icons.Rounded.Tune, null) },
                         enabled = running && vm.img.api >= 17, onClick = { menu = false; dialog = Dlg.DEVICE })
+                    DropdownMenuItem(text = { Text(stringResource(R.string.fp_preview_title)) },
+                        enabled = running, onClick = { menu = false; dialog = Dlg.FINGERPRINT })
                     DropdownMenuItem(text = { Text(stringResource(R.string.fold_posture)) },
                         onClick = { menu = false; dialog = Dlg.FOLD })
                     DropdownMenuItem(text = { Text(stringResource(R.string.thermal_menu)) }, leadingIcon = { Icon(Icons.Rounded.Thermostat, null) },
@@ -1689,6 +1694,8 @@ open class VmActivity : ComponentActivity() {
                 Dlg.BATTERY -> BatteryDialog { dialog = Dlg.NONE }
                 Dlg.SHELL -> ShellDialog { dialog = Dlg.NONE }
                 Dlg.DEVICE -> DeviceDialog { dialog = Dlg.NONE }
+                Dlg.FINGERPRINT -> FingerprintPreviewDialog(fingerprintPreview,
+                    onAction = { fingerprintPreview = fingerprintPreview.apply(it) }, onDismiss = { dialog = Dlg.NONE })
                 Dlg.FOLD -> AlertDialog(
                     onDismissRequest = { dialog = Dlg.NONE },
                     title = { Text(stringResource(R.string.fold_posture)) },
