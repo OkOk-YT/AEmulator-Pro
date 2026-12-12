@@ -24,7 +24,7 @@ enum class GuestArch(
     ARM("arm", "", 40, "", n64Lib32 = "libqemu_arm.so"),
     
     
-    X86("x86", "libqemu_kk_i386.so", 3, "-x86", n64Lib32 = "libqemu_i386.so", n64MinApi = 26),
+    X86("x86", "libqemu_aemuplus_x86.so", 3, "-x86", n64Lib32 = "libqemu_i386.so", n64MinApi = 26),
     
     X86_64("x86_64", "libqemu_x86_64.so", 62, "-x86_64", elfClass = 2, n64Lib32 = "libqemu_i386.so", n64Lib64 = "libqemu_x86_64.so", n64MinApi = 21);
 

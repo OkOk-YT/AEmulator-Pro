@@ -166,6 +166,9 @@ fun SettingsSheet(img: GuestImage, onDismiss: () -> Unit, onSave: (VmSettings, S
             Toggle(stringResource(R.string.vs_pixel_scaling), stringResource(R.string.vs_pixel_scaling_sub), s.pixelScaling) {
                 s = s.copy(pixelScaling = it)
             }
+            Toggle(stringResource(R.string.vs_tablet), stringResource(R.string.vs_tablet_sub), s.tablet) {
+                s = s.copy(tablet = it)
+            }
             Spacer(Modifier.height(16.dp))
 
             Text(stringResource(R.string.vs_perf), style = MaterialTheme.typography.titleMedium)

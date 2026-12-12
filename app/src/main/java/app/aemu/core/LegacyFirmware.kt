@@ -20,10 +20,10 @@ object LegacyFirmware {
     
     const val BOOT_SCAN_DIR = "system/media"
 
-    const val PRE_RELEASE_TRANSLATOR = "libqemu_arm_pre1.0.so"
+    const val PRE_RELEASE_TRANSLATOR = "libqemu_aemuplus_arm.so"
 
     
-    const val API1_TRANSLATOR = "libqemu_arm_1.0.so"
+    const val API1_TRANSLATOR = "libqemu_aemuplus_arm.so"
 
     
     fun isPreRelease(release: String): Boolean = release.startsWith("0.") || release.contains("m3", true) || release.contains("m5", true) || release.contains("pre", true)

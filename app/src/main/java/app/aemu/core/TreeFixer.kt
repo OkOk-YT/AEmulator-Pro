@@ -1805,6 +1805,31 @@ class TreeFixer(
             park.parentFile?.mkdirs(); park.delete()
             if (q.renameTo(park)) log("${q.name}: set aside (its HALs are replaced by allocator@2.0)")
         }
+        parkMtkAllocatorServices()
+    }
+
+    private fun isMtkAllocatorService(name: String): Boolean {
+        val n = name.lowercase()
+        return n.contains("allocator") && n.contains("service") && (n.contains("mediatek") || n.contains("mtk"))
+    }
+
+    private fun parkMtkAllocatorServices() {
+        for (d in listOf("vendor/bin/hw", "system/vendor/bin/hw", "odm/bin/hw")) File(root, d).listFiles()?.forEach { f ->
+            if (!isMtkAllocatorService(f.name) || (!f.isFile && !isLink(f))) return@forEach
+            if (parkFile(f)) log("${f.name}: set aside (MediaTek allocator racing the engine's)")
+        }
+    }
+
+    private fun restoreMtkAllocatorServices() {
+        val parked = File(root, "system/.aemu-parked")
+        parked.listFiles()?.forEach { pf ->
+            val n = pf.name.substringAfterLast('#').lowercase()
+            if (!n.contains("allocator") || !n.contains("service") || (!n.contains("mediatek") && !n.contains("mtk"))) return@forEach
+            val dst = File(root, pf.name.replace('#', '/'))
+            if (dst.exists()) return@forEach
+            dst.parentFile?.mkdirs()
+            if (pf.renameTo(dst)) log("${dst.name}: put back (the engine's allocator is not in the tree)")
+        }
     }
 
     
@@ -1831,6 +1856,7 @@ class TreeFixer(
                 if (park.renameTo(q)) log("${q.name}: put back (the engine's allocator is not in the tree)")
             }
         }
+        if (ours) parkMtkAllocatorServices() else restoreMtkAllocatorServices()
         if (!ours) log("allocator: the engine's aemu-allocator or mapper.aemu.so is not in the tree, the board's allocator stays")
     }
 
@@ -5439,7 +5465,6 @@ class TreeFixer(
         systemWatchdogGuard()
         keyguardSecureGuard()
         dropGnssHal()
-        geofenceGuard()
         libRsUploadGuard()
         tungstenLedNodes()
         tungstenLedInitPatch()
@@ -5597,21 +5622,6 @@ class TreeFixer(
     }.onFailure { log("gnss: manifest check failed: ${it.message}") }
 
     
-    private fun geofenceGuard() = runCatching {
-        val origDir = File(root, "system/.aemu-vintf-orig")
-        for (rel in listOf("system/etc/permissions/android.hardware.location.gps.xml",
-            "vendor/etc/permissions/android.hardware.location.gps.xml",
-            "odm/etc/permissions/android.hardware.location.gps.xml",
-            "system/etc/permissions/android.hardware.location.xml")) {
-            val f = File(root, rel)
-            if (!f.isFile) continue
-            runCatching {
-                backupOnce(f, File(origDir, rel.replace('/', '#')))
-                if (f.delete()) log("geofence: removed GPS feature declaration $rel (GMS geofencing would bind to the missing GNSS hardware and crash without it)")
-            }
-        }
-    }.onFailure { log("geofence: guard failed: ${it.message}") }
-
     private fun systemWatchdogGuard() = runCatching {
         val jar = listOf("system/framework/services.jar", "system/system/framework/services.jar")
             .map { File(root, it) }.firstOrNull { it.isFile }

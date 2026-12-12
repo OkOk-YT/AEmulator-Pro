@@ -607,6 +607,8 @@
     <string name="fold_reopen">Screen closed · Tap to unfold</string>
     <string name="fold_preview_hint">Preview folding on the emulator screen. The guest does not receive hinge events.</string>
     <string name="vs_pixel_scaling">1× pixel scaling</string>
+    <string name="vs_tablet">Tablet mode</string>
+    <string name="vs_tablet_sub">Present this VM as a tablet instead of a phone (ro.build.characteristics=tablet), so apps pick tablet layouts. For full effect keep the screen at least ~600dp wide (width and density).</string>
     <string name="vs_pixel_scaling_sub">Display the VM at its configured pixel size (1:1 physical pixels) without stretching, shrinking only if the window is smaller. Ignored while a device skin is active.</string>
     <string name="fp_preview_title">Fingerprint sensor preview</string>
     <string name="fp_preview_hint">Simulates a virtual fingerprint in this menu only. It does not read your fingerprint or send biometric events to the guest.</string>
@@ -621,6 +623,7 @@
     <string name="fp_preview_clear">Clear</string>
     <string name="fp_preview_enabled_sub">Show the virtual fingerprint preview in the VM menu. Menu only; no biometric events are sent to the guest.</string>
     <string name="vm_menu_more">More</string>
+    <string name="vm_menu_shutdown">Shutdown</string>
     <string name="vm_menu_title">VM menu</string>
     <string name="as_vm_menu">VM menu</string>
     <string name="as_vm_menu_sub">In a running guest VM, replace the dropdown menu button with a More button that opens the VM menu as a grid. Turn off to restore the dropdown menu. Guest VM only; applies to every VM.</string>

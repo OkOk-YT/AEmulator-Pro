@@ -16,8 +16,8 @@ object KeyguardSecurePatch {
         d[2] == 'x'.code.toByte() && d[3] == '\n'.code.toByte()
 
     
-    private fun patchMethod(d: ByteArray, x: DexTools.Dex, name: String, required: Boolean): WatchdogPatch.Result {
-        val codes = try { DexTools.methodCode(x, name, CLASS_DESC, returns = "Z") } catch (e: RuntimeException) {
+    private fun patchMethod(d: ByteArray, x: DexTools.Dex, name: String, cls: String, required: Boolean): WatchdogPatch.Result {
+        val codes = try { DexTools.methodCode(x, name, cls, returns = "Z") } catch (e: RuntimeException) {
             return WatchdogPatch.Result(WatchdogPatch.Outcome.UNEXPECTED, "unreadable class data: ${e.message}")
         } ?: return WatchdogPatch.Result(WatchdogPatch.Outcome.ABSENT)
         if (codes.isEmpty() && !required) return WatchdogPatch.Result(WatchdogPatch.Outcome.ABSENT)
@@ -45,17 +45,31 @@ object KeyguardSecurePatch {
     }
 
     
+    private fun patchClass(d: ByteArray, x: DexTools.Dex, cls: String): WatchdogPatch.Result {
+        val first = patchMethod(d, x, METHOD, cls, required = true)
+        if (first.outcome == WatchdogPatch.Outcome.ABSENT || first.outcome == WatchdogPatch.Outcome.UNEXPECTED) return first
+        val rs = listOf(first) + OPTIONAL_METHODS.map { patchMethod(d, x, it, cls, required = false) }
+        for (o in listOf(WatchdogPatch.Outcome.PATCHED, WatchdogPatch.Outcome.ALREADY, WatchdogPatch.Outcome.UNEXPECTED))
+            rs.firstOrNull { it.outcome == o }?.let { return it }
+        return first
+    }
+
     fun patchDex(d: ByteArray): WatchdogPatch.Result {
         if (!isDex(d)) return WatchdogPatch.Result(WatchdogPatch.Outcome.ABSENT, "not a dex")
         val x = try { DexTools.Dex(d) } catch (e: RuntimeException) {
             return WatchdogPatch.Result(WatchdogPatch.Outcome.UNEXPECTED, "unreadable header: ${e.message}")
         }
-        val first = patchMethod(d, x, METHOD, required = true)
-        if (first.outcome == WatchdogPatch.Outcome.ABSENT || first.outcome == WatchdogPatch.Outcome.UNEXPECTED) return first
-        val rs = listOf(first) + OPTIONAL_METHODS.map { patchMethod(d, x, it, required = false) }
-        for (o in listOf(WatchdogPatch.Outcome.PATCHED, WatchdogPatch.Outcome.ALREADY, WatchdogPatch.Outcome.UNEXPECTED))
-            rs.firstOrNull { it.outcome == o }?.let { return it }
-        return first
+        val stock = patchClass(d, x, CLASS_DESC)
+        if (stock.outcome == WatchdogPatch.Outcome.PATCHED || stock.outcome == WatchdogPatch.Outcome.ALREADY) return stock
+        val altClasses = (0 until x.classDefs)
+            .map { x.type(DexTools.u4(d, x.classDefsOff + 32 * it)) }
+            .filter { it.endsWith("KeyguardServiceWrapper;") && it != CLASS_DESC }
+            .distinct()
+        for (cls in altClasses) {
+            val r = patchClass(d, x, cls)
+            if (r.outcome == WatchdogPatch.Outcome.PATCHED || r.outcome == WatchdogPatch.Outcome.ALREADY) return r
+        }
+        return stock
     }
 
     

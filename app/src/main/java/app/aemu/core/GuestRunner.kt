@@ -35,15 +35,14 @@ class GuestRunner(
     
     val arch: GuestArch get() = img.arch
     val kernel: Kernel64 get() = Kernel64.forApi(img.api)
-    val qemu: File get() = paths.nativeBin(
-        if (engine == Engine.N64) kernel.runner
-        
-        else if (arch != GuestArch.ARM) arch.translator(engine)
-        
-        else if (LegacyFirmware.isPreRelease(img.release) && paths.nativeBin(LegacyFirmware.PRE_RELEASE_TRANSLATOR).canExecute()) LegacyFirmware.PRE_RELEASE_TRANSLATOR
-        
-        else if (img.api in 1..2 && engine == Engine.KK && paths.nativeBin(LegacyFirmware.API1_TRANSLATOR).canExecute()) LegacyFirmware.API1_TRANSLATOR
-        else if (QemuFallback.enabled(paths) && paths.nativeBin(engine.qemuXperiaPlay).canExecute()) engine.qemuXperiaPlay else engine.qemu)
+    val qemu: File get() = when {
+        engine == Engine.N64 -> paths.nativeBin(kernel.runner)
+        arch != GuestArch.ARM -> paths.nativeBin(arch.translator(engine))
+        LegacyFirmware.isPreRelease(img.release) -> TranslatorPatch.file(paths, TranslatorPatch.Variant.PRE1)
+        img.api in 1..2 && engine == Engine.KK -> TranslatorPatch.file(paths, TranslatorPatch.Variant.API1)
+        QemuFallback.enabled(paths) -> TranslatorPatch.file(paths, TranslatorPatch.Variant.XPERIA_PLAY)
+        else -> paths.nativeBin(engine.qemu)
+    }
     val runner: File get() = paths.nativeBin(engine.runner)
 
     fun cmdline(argv: List<String>, propsFile: File? = null): List<String> {

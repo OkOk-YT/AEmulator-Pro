@@ -1767,6 +1767,9 @@ open class VmActivity : ComponentActivity() {
                                     val label = this@VmActivity.getString(if (vm.recoveryMode) R.string.m_reboot_system else R.string.m_reboot_recovery)
                                     powerConfirm = label to { rebootVm(!vm.recoveryMode) }
                                 })
+                                add(VmMenuAction(Icons.Rounded.Close, stringResource(R.string.vm_menu_shutdown)) {
+                                    powerConfirm = this@VmActivity.getString(R.string.shutdown) to { stopVm() }
+                                })
                             }
                             for (chunk in extra.chunked(3)) {
                                 Row(Modifier.fillMaxWidth()) {

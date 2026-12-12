@@ -1,8 +1,8 @@
 # x86-32 guest firmware
 
 AEmulator Pro runs an x86-32 Android firmware on the **same universal engine** as ARM firmware. The only
-architecture-specific host binary is the translator: `libqemu_kk_i386.so` (QEMU 8.2.4 `i386-linux-user` with the SENSES
-patches) instead of `libqemu_kk.so`. x86-64 and the native engine are not covered.
+architecture-specific host binary is the translator: `libqemu_aemuplus_x86.so` (QEMU 8.2.4 `i386-linux-user` with the SENSES
+patches) instead of `libqemu_aemuplus_arm.so`. x86-64 and the native engine are not covered.
 
 ## Importing Android-x86 ISO files
 
@@ -18,7 +18,7 @@ below), so everything in this document applies to it. Android-x86 5.1 (API 22) i
 | Detection from the ELF machine type (`EM_386` = x86-32) of the firmware's own files; `ro.product.cpu.abi` is only the fallback | `GuestArch.detect`, `importer/Analyzer.kt` (profile version 17: older images are re-analysed once) |
 | "Not ARM" import warning dropped for x86-32 (still shown for x86-64, MIPS, ...) | `GuestArch.isUnsupported` |
 | Translator choice, no `native32`, no `DHD_NO_SMC` / `GUEST_NO_SMC`, no preload of libraries of another architecture | `core/GuestRunner.kt` |
-| Translator checks with a clear message when `libqemu_kk_i386.so` is not in the APK | `core/GuestVm.kt` |
+| Translator checks with a clear message when `libqemu_aemuplus_x86.so` is not in the APK | `core/GuestVm.kt` |
 | Engine helper files per architecture, missing files skipped | `core/EngineAssets.kt` (`forArch`), `core/TreeFixer.kt` |
 | GPU/hwui off for an x86 guest until the x86 GL library exists | `core/GuestVm.kt` (`settings`) |
 
@@ -61,11 +61,11 @@ Tested against a QEMU 8.2.4 tree: all patches apply, `i386-linux-user` builds. R
 
 ```
 sudo ./qemu-senses/qemu/build-android.sh      # on aarch64 Linux
-cp qemu-senses/qemu/build/qemu-i386-android app/src/main/jniLibs/arm64-v8a/libqemu_kk_i386.so
+cp qemu-senses/qemu/build/qemu-i386-android app/src/main/jniLibs/arm64-v8a/libqemu_aemuplus_x86.so
 ```
 
-The ARM binary goes to `libqemu_kk.so` as before. Without `libqemu_kk_i386.so` the app still builds; an x86 image then stops
-at start with "the x86 translator (libqemu_kk_i386.so) is not in this build of the app".
+The ARM binary goes to `libqemu_aemuplus_arm.so` as before. Without `libqemu_aemuplus_x86.so` the app still builds; an x86 image then stops
+at start with "the x86 translator (libqemu_aemuplus_x86.so) is not in this build of the app".
 
 ## Software GL renderer for x86 firmware
 
@@ -137,7 +137,7 @@ process does. The firmware's file is kept in `system/.aemu-parked/`. x86-32 copi
 
 `libqemu_i386.so` and `libqemu_x86_64.so` are now **unpatched QEMU 8.2.7** (`i386-linux-user` / `x86_64-linux-user`), built with Zig as static aarch64
 executables, see `tools/qemu-zig/README.md`. They have no SENSES patches (no `DHD_*` env, no pagelog). The patched x86-32 build for the KK engine is
-`libqemu_kk_i386.so`.
+`libqemu_aemuplus_x86.so`.
 
 ## x86-64 on the native engine: engine files built with zig (2026-11-04)
 
@@ -173,7 +173,7 @@ Boot log of an Android 10 x86-64 image (`Android SDK built for x86_64`) with the
 
 Android on x86 / x86-64 needs `process_vm_readv` to boot (syscall 310 on x86-64, 347 on i386). User-mode QEMU has no case for it, so the
 guest got `-ENOSYS`. `libqemu_x86_64.so` and `libqemu_i386.so` (the translators of the native engine) now forward it to the host
-(aarch64 syscall 270). The ARM translators, `libqemu_kk_i386.so` and with it the Android 1-7 x86 engine are not touched; the ARM
+(aarch64 syscall 270). The ARM translators, `libqemu_aemuplus_x86.so` and with it the Android 1-7 x86 engine are not touched; the ARM
 guests do not make the call. `process_vm_writev` (311 / 348) stays unimplemented.
 
 `tools/patch_x86_translator_process_vm_readv.py` (run from the checkout root, idempotent, addresses are checked first) points the

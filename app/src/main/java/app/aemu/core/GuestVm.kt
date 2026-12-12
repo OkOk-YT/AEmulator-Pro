@@ -775,6 +775,7 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
             val hw = File(paths.root, "vendor/etc/init/hw").list().orEmpty().mapNotNull { Regex("^init[.](qcom|mt[0-9]+[a-z]*)[.]rc$").find(it)?.groupValues?.get(1) }.firstOrNull()
             if (hw != null) overrides["ro.boot.hardware"] = hw
         }
+        if (s.tablet) overrides["ro.build.characteristics"] = "tablet"
         overrides["ro.sf.lcd_density"] = s.density.toString()
         overrides["qemu.sf.lcd_density"] = s.density.toString()
         val hz = s.fbHz.coerceIn(10, 120)

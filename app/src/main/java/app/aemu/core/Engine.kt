@@ -45,8 +45,8 @@ enum class Engine(
     GB(
         id = "gb",
         title = "Fallback for 2.x",
-        qemu = "libqemu_gb.so",
-        qemuXperiaPlay = "libqemu_gb_xperiaplay.so",
+        qemu = "libqemu_aemuplus_arm.so",
+        qemuXperiaPlay = "libqemu_aemuplus_arm.so",
         binderd = "libbinderd_gb.so",
         glserverd = "libglserverd_gb.so",
         runner = "libdhdrun_gb.so",
@@ -55,8 +55,8 @@ enum class Engine(
     KK(
         id = "kk",
         title = "Universal (2.2–7.x)",
-        qemu = "libqemu_kk.so",
-        qemuXperiaPlay = "libqemu_kk_xperiaplay.so",
+        qemu = "libqemu_aemuplus_arm.so",
+        qemuXperiaPlay = "libqemu_aemuplus_arm.so",
         binderd = "libbinderd_kk.so",
         glserverd = "libglserverd_kk.so",
         runner = "libdhdrun_kk.so",
