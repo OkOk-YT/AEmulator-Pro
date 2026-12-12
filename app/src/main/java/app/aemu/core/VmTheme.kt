@@ -49,6 +49,7 @@ data class VmTheme(
     val builtIn: Boolean = false,
     
     val fromSkinPack: Boolean = false,
+    val hideLed: Boolean = false,
 ) {
     val isSkin get() = frameImage != null && skinScreen != null
 
@@ -61,7 +62,7 @@ data class VmTheme(
 
     fun toJson(): JSONObject = JSONObject().put("id", id).put("name", name).put("glyphs", glyphs.name)
         .put("barColor", barColor ?: JSONObject.NULL).put("iconColor", iconColor ?: JSONObject.NULL)
-        .put("pressColor", pressColor).put("pressGlow", pressGlow).put("halo", halo).put("roundedBar", roundedBar).put("hideBar", hideBar)
+        .put("pressColor", pressColor).put("pressGlow", pressGlow).put("halo", halo).put("roundedBar", roundedBar).put("hideBar", hideBar).put("hideLed", hideLed)
         .put("iconScale", iconScale.toDouble()).put("frameColor", frameColor)
         .put("frameImage", frameImage ?: JSONObject.NULL).put("screenCorner", screenCorner)
         .put("skinScreen", skinScreen?.toJson() ?: JSONObject.NULL).put("skinWidth", skinWidth).put("skinHeight", skinHeight)
@@ -80,6 +81,7 @@ data class VmTheme(
                 barColor = color("barColor"), iconColor = color("iconColor"),
                 pressColor = o.optLong("pressColor", 0x2EFFFFFF).toInt(),
                 pressGlow = o.optBoolean("pressGlow"), halo = o.optBoolean("halo"), roundedBar = o.optBoolean("roundedBar"), hideBar = o.optBoolean("hideBar"),
+                hideLed = o.optBoolean("hideLed"),
                 iconScale = o.optDouble("iconScale", 1.0).toFloat().coerceIn(0.7f, 1.5f),
                 frameColor = o.optLong("frameColor", 0xFF000000).toInt(),
                 frameImage = if (o.isNull("frameImage")) null else o.optString("frameImage").takeIf { safeFileName(it) },

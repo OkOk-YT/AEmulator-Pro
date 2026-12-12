@@ -329,6 +329,8 @@
     <string name="th_group_skins">Themes with device skin (by @regectt)</string>
     <string name="th_halo">Halo around keys</string>
     <string name="th_halo_sub">The faint glow of the Android 3.x and 4.x system bars</string>
+    <string name="th_hide_led">Hide LED</string>
+    <string name="th_hide_led_sub">Hide the notification LED indicator when this skin or theme is active.</string>
     <string name="th_hide_bar">Hide on-screen bar</string>
     <string name="th_hide_bar_sub">Remove the on-screen bar and the frame around the guest screen.</string>
     <string name="th_icon_size">Key size</string>

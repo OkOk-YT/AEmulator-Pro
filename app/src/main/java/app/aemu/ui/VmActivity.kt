@@ -1481,7 +1481,7 @@ open class VmActivity : ComponentActivity() {
         
         val revealArrow = tabBarHidden && panePos != 'B'
         Box(Modifier.fillMaxSize()) {
-            led?.takeIf { it.lit && showLed }?.let { LedIndicator(it, Modifier.align(Alignment.TopCenter)) }
+            led?.takeIf { it.lit && showLed && !vmTheme.hideLed }?.let { LedIndicator(it, Modifier.align(Alignment.TopCenter)) }
             if (!showLog) skinLayout?.keys?.forEach { (button, area) -> key(button, area) { SkinKeyZone(button, area) } }
             if (romNote.isNotBlank() && !vm.recoveryMode && !vm.lowPowerBoot && !showLog && !menu) {
                 Surface(shape = MaterialTheme.shapes.large,
