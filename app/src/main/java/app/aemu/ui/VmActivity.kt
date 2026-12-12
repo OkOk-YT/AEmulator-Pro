@@ -36,6 +36,7 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.rounded.BatteryStd
 import androidx.compose.material.icons.rounded.Cast
@@ -187,6 +188,7 @@ import androidx.compose.material.icons.rounded.ScreenRotation
 import androidx.compose.material.icons.rounded.AspectRatio
 import androidx.compose.material.icons.rounded.Fingerprint
 import androidx.compose.material.icons.rounded.Flip
+import androidx.compose.material.icons.rounded.GridView
 
 
 object VmHost {
@@ -873,7 +875,7 @@ open class VmActivity : ComponentActivity() {
 
     private var fingerprintPreview by mutableStateOf(FingerprintPreview())
 
-    private enum class Dlg { NONE, SMS, CALL, WEA, BATTERY, SHELL, DEVICE, THERMAL, NETDEBUG, FOLD, FINGERPRINT }
+    private enum class Dlg { NONE, SMS, CALL, WEA, BATTERY, SHELL, DEVICE, THERMAL, NETDEBUG, FOLD, FINGERPRINT, VMMENU }
 
     
     private var menuOffset by mutableStateOf(Offset.Zero)
@@ -1481,6 +1483,20 @@ open class VmActivity : ComponentActivity() {
 
     
 
+    private data class VmMenuAction(val icon: ImageVector, val label: String, val enabled: Boolean = true, val subtitle: String = "", val onClick: () -> Unit)
+
+    @Composable
+    private fun VmMenuGridItem(icon: ImageVector, label: String, enabled: Boolean, subtitle: String = "", modifier: Modifier = Modifier, onClick: () -> Unit) {
+        Column(modifier.clip(MaterialTheme.shapes.large).clickable(enabled = enabled, onClick = onClick).padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(icon, contentDescription = label,
+                tint = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+                modifier = Modifier.size(28.dp))
+            Spacer(Modifier.height(8.dp))
+            Text(label, style = MaterialTheme.typography.bodyMedium, maxLines = 2)
+            if (subtitle.isNotEmpty()) Text(subtitle, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+
     @Composable
     private fun Overlay() {
         var menu by ::menuOpen
@@ -1489,6 +1505,7 @@ open class VmActivity : ComponentActivity() {
         var activityLauncher by remember { mutableStateOf(false) }
         
         val running = state == GuestVm.State.RUNNING && !vm.recoveryMode
+        val vmMenuEnabled = app.aemu.AppPrefs.vmMenu(this@VmActivity)
         
         val adbReady = app.aemu.core.VmUiPolicy.adbAvailable(state.name, adbdUp, vm.recoveryMode)
         
@@ -1580,7 +1597,13 @@ open class VmActivity : ComponentActivity() {
                     }
                 }
                 .onSizeChanged { menuSize = it }) {
-                if (!vm.settings.hideMenuButton) {
+                if (!vm.settings.hideMenuButton && vmMenuEnabled) {
+                    FilledTonalButton(onClick = { dialog = Dlg.VMMENU }, modifier = Modifier.height(40.dp)) {
+                        Icon(Icons.Rounded.GridView, null, Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(R.string.vm_menu_more), style = MaterialTheme.typography.labelLarge)
+                    }
+                } else if (!vm.settings.hideMenuButton) {
                     FilledTonalIconButton(onClick = { menu = true }, modifier = Modifier.size(40.dp)) {
                         Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.menu))
                     }
@@ -1588,10 +1611,10 @@ open class VmActivity : ComponentActivity() {
                     
                     Spacer(Modifier.size(1.dp))
                 }
-                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                DropdownMenu(expanded = menu && !vmMenuEnabled, onDismissRequest = { menu = false }) {
                     DropdownMenuItem(text = { Text(stringResource(R.string.log)) }, leadingIcon = { Icon(Icons.Rounded.Terminal, null) },
                         onClick = { menu = false; showLog = true })
-                    
+
                     DropdownMenuItem(text = { Text(stringResource(R.string.m_minimize)) }, leadingIcon = { Icon(Icons.Rounded.Close, null) },
                         onClick = { menu = false; minimizeTab() })
                     HorizontalDivider()
@@ -1700,6 +1723,63 @@ open class VmActivity : ComponentActivity() {
                 Dlg.DEVICE -> DeviceDialog { dialog = Dlg.NONE }
                 Dlg.FINGERPRINT -> FingerprintPreviewDialog(fingerprintPreview,
                     onAction = { fingerprintPreview = fingerprintPreview.apply(it) }, onDismiss = { dialog = Dlg.NONE })
+                Dlg.VMMENU -> AlertDialog(
+                    onDismissRequest = { dialog = Dlg.NONE },
+                    title = { Text(stringResource(R.string.vm_menu_title)) },
+                    text = {
+                        var fbModeShown by remember { mutableStateOf(guest.fbMode) }
+                        Column(Modifier.verticalScroll(rememberScrollState())) {
+                            val extra = mutableListOf<VmMenuAction>().apply {
+                                add(VmMenuAction(Icons.Rounded.Terminal, stringResource(R.string.log)) { showLog = true })
+                                add(VmMenuAction(Icons.Rounded.VolumeUp, stringResource(R.string.vol_up)) { vm.input.press(InputService.KEY_VOLUMEUP) })
+                                add(VmMenuAction(Icons.Rounded.VolumeDown, stringResource(R.string.vol_down)) { vm.input.press(InputService.KEY_VOLUMEDOWN) })
+                                add(VmMenuAction(Icons.Rounded.PowerSettingsNew, stringResource(R.string.power)) { vm.input.press(InputService.KEY_POWER) })
+                                add(VmMenuAction(Icons.Rounded.PowerSettingsNew, stringResource(R.string.m_power_menu)) { vm.input.press(InputService.KEY_POWER, 1500) })
+                                if (!vm.settings.motionSensors) add(VmMenuAction(Icons.Rounded.ScreenRotation, stringResource(R.string.m_rotate_screen), running && vm.img.api in 9..25 && !vm.img.sensorsOff && !vm.recoveryMode && !vm.nativeUi) { rotateScreen() })
+                                add(VmMenuAction(Icons.Rounded.AspectRatio, stringResource(if (resizeMode) R.string.m_resize_done else R.string.m_resize_screen), skinLayout == null && !(vm.settings.pixelScaling && !vmTheme.isSkin)) { applyResizeMode(!resizeMode) })
+                                if (userFrac != null) add(VmMenuAction(Icons.Rounded.RestartAlt, stringResource(R.string.m_resize_reset)) { userFrac = null; saveScreenFrac(vm.img.id); updateGuestLayout?.invoke() })
+                                add(VmMenuAction(Icons.Rounded.Keyboard, stringResource(R.string.m_keyboard), running) {
+                                    if (vm.img.api >= 21) guestAsync("settings put secure show_ime_with_hard_keyboard 1")
+                                    else vm.input.press(InputService.KEY_MENU, 1000)
+                                })
+                                add(VmMenuAction(Icons.Rounded.ContentPaste, stringResource(R.string.m_paste), running) { pasteToGuest() })
+                                add(VmMenuAction(Icons.Rounded.Sms, stringResource(R.string.m_sms), running) { dialog = Dlg.SMS })
+                                add(VmMenuAction(Icons.Rounded.Call, stringResource(R.string.m_call), running) { dialog = Dlg.CALL })
+                                add(VmMenuAction(Icons.Rounded.Warning, stringResource(R.string.m_wea), running && vm.img.api >= 17) { dialog = Dlg.WEA })
+                                add(VmMenuAction(Icons.Rounded.BatteryStd, stringResource(R.string.m_battery), running) { dialog = Dlg.BATTERY })
+                                add(VmMenuAction(Icons.Rounded.Code, stringResource(R.string.m_launch_activity), running) { activityLauncher = true })
+                                add(VmMenuAction(Icons.Rounded.Tune, stringResource(R.string.m_device), running && vm.img.api >= 17) { dialog = Dlg.DEVICE })
+                                if (vm.settings.fingerprintPreviewEnabled) add(VmMenuAction(Icons.Rounded.Fingerprint, stringResource(R.string.fp_preview_title), running) { dialog = Dlg.FINGERPRINT })
+                                add(VmMenuAction(Icons.Rounded.Flip, stringResource(R.string.fold_posture)) { dialog = Dlg.FOLD })
+                                add(VmMenuAction(Icons.Rounded.Thermostat, stringResource(R.string.thermal_menu)) { dialog = Dlg.THERMAL })
+                                add(VmMenuAction(Icons.Rounded.Lan, stringResource(R.string.m_netdebug), vm.settings.netDebug) { dialog = Dlg.NETDEBUG })
+                                add(VmMenuAction(Icons.Rounded.Lan, stringResource(R.string.m_adb), adbReady) { startActivity(Intent(this@VmActivity, AdbActivity::class.java)) })
+                                add(VmMenuAction(Icons.Rounded.Terminal, stringResource(R.string.m_shell), adbReady) { dialog = Dlg.SHELL })
+                                if (guest.autoPages) add(VmMenuAction(Icons.Rounded.Tune, "Screen mode: $fbModeShown (tap to change)") { guest.fbMode = (guest.fbMode + 1) % 4; fbModeShown = guest.fbMode })
+                                add(VmMenuAction(Icons.Rounded.Screenshot, stringResource(R.string.m_screenshot), canCapture) { screenshot() })
+                                add(VmMenuAction(Icons.Rounded.Cast, stringResource(if (vncOn) R.string.m_vnc_stop else R.string.m_vnc), running || vncOn) { toggleVnc() })
+                                add(VmMenuAction(Icons.Rounded.Videocam, stringResource(if (recOn) R.string.m_record_stop else R.string.m_record), canCapture || recOn) { toggleRecording() })
+                                add(VmMenuAction(Icons.Rounded.Download, stringResource(R.string.m_save_logs)) { saveLogs() })
+                                add(VmMenuAction(Icons.Rounded.RestartAlt, stringResource(R.string.m_reboot)) {
+                                    powerConfirm = this@VmActivity.getString(R.string.m_reboot) to { rebootVm(vm.recoveryMode) }
+                                })
+                                add(VmMenuAction(Icons.Rounded.RestartAlt, stringResource(if (vm.recoveryMode) R.string.m_reboot_system else R.string.m_reboot_recovery), vm.recoveryMode || app.aemu.core.RecoveryImage.installed(vm.paths)) {
+                                    val label = this@VmActivity.getString(if (vm.recoveryMode) R.string.m_reboot_system else R.string.m_reboot_recovery)
+                                    powerConfirm = label to { rebootVm(!vm.recoveryMode) }
+                                })
+                            }
+                            for (chunk in extra.chunked(3)) {
+                                Row(Modifier.fillMaxWidth()) {
+                                    chunk.forEach { action ->
+                                        VmMenuGridItem(action.icon, action.label, action.enabled, action.subtitle, Modifier.weight(1f)) { dialog = Dlg.NONE; action.onClick() }
+                                    }
+                                    repeat(3 - chunk.size) { Spacer(Modifier.weight(1f)) }
+                                }
+                            }
+                        }
+                    },
+                    confirmButton = { TextButton(onClick = { dialog = Dlg.NONE }) { Text(stringResource(R.string.cancel)) } },
+                )
                 Dlg.FOLD -> AlertDialog(
                     onDismissRequest = { dialog = Dlg.NONE },
                     title = { Text(stringResource(R.string.fold_posture)) },

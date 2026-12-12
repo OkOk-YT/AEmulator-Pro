@@ -147,6 +147,9 @@ object AppPrefs {
     fun autoCheckUpdates(ctx: Context): Boolean = sp(ctx).getBoolean("auto_check_updates", true)
     fun setAutoCheckUpdates(ctx: Context, v: Boolean) = sp(ctx).edit().putBoolean("auto_check_updates", v).apply()
 
+    fun vmMenu(ctx: Context): Boolean = sp(ctx).getBoolean("vm_menu", true)
+    fun setVmMenu(ctx: Context, v: Boolean) = sp(ctx).edit().putBoolean("vm_menu", v).apply()
+
     
 
     fun newHome(ctx: Context): Boolean = sp(ctx).getBoolean("new_home", true)

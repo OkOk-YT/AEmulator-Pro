@@ -620,4 +620,8 @@
     <string name="fp_preview_reject">Reject</string>
     <string name="fp_preview_clear">Clear</string>
     <string name="fp_preview_enabled_sub">Show the virtual fingerprint preview in the VM menu. Menu only; no biometric events are sent to the guest.</string>
+    <string name="vm_menu_more">More</string>
+    <string name="vm_menu_title">VM menu</string>
+    <string name="as_vm_menu">VM menu</string>
+    <string name="as_vm_menu_sub">In a running guest VM, replace the dropdown menu button with a More button that opens the VM menu as a grid. Turn off to restore the dropdown menu. Guest VM only; applies to every VM.</string>
 </resources>

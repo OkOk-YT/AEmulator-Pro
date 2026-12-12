@@ -133,6 +133,7 @@ private fun AppSettings(onBack: () -> Unit, onRestyle: () -> Unit, onLanguage: (
     var hostUi by remember { mutableStateOf(AppPrefs.hostUiOptions(ctx)) }
     val scope = rememberCoroutineScope()
     var autoUpdates by remember { mutableStateOf(AppPrefs.autoCheckUpdates(ctx)) }
+    var vmMenu by remember { mutableStateOf(AppPrefs.vmMenu(ctx)) }
     var builtinBrowser by remember { mutableStateOf(AppPrefs.builtinBrowser(ctx)) }
     var newHome by remember { mutableStateOf(AppPrefs.newHome(ctx)) }
     var updateState by remember { mutableStateOf<UpdateState>(UpdateState.Idle) }
@@ -238,6 +239,9 @@ private fun AppSettings(onBack: () -> Unit, onRestyle: () -> Unit, onLanguage: (
                 Section(stringResource(R.string.as_appearance)) {
                     Toggle(stringResource(R.string.as_new_home), stringResource(R.string.as_new_home_sub), newHome) {
                         newHome = it; AppPrefs.setNewHome(ctx, it)
+                    }
+                    Toggle(stringResource(R.string.as_vm_menu), stringResource(R.string.as_vm_menu_sub), vmMenu) {
+                        vmMenu = it; AppPrefs.setVmMenu(ctx, it)
                     }
                     Toggle(stringResource(R.string.as_builtin_browser), stringResource(R.string.as_builtin_browser_sub), builtinBrowser) {
                         builtinBrowser = it; AppPrefs.setBuiltinBrowser(ctx, it)
