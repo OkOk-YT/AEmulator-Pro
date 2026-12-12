@@ -153,6 +153,8 @@ private fun ThemeSheet(onDismiss: () -> Unit) {
     val startGroup = remember { VmThemes.selected(ctx).group }
     var plainOpen by remember { mutableStateOf(startGroup == ThemeGroup.PLAIN) }
     var skinsOpen by remember { mutableStateOf(startGroup == ThemeGroup.SKIN) }
+    val skinsByBrand = remember(skins) { skins.groupBy { it.skinBrand } }
+    var openBrands by remember { mutableStateOf(skins.filter { it.id == selectedId }.map { it.skinBrand }.toSet()) }
     var customOpen by remember { mutableStateOf(startGroup == ThemeGroup.CUSTOM) }
     var editing by remember { mutableStateOf<VmTheme?>(null) }
     var exporting by remember { mutableStateOf<VmTheme?>(null) }
@@ -190,7 +192,18 @@ private fun ThemeSheet(onDismiss: () -> Unit) {
                 for (t in plain) row(t)
             }
             if (skins.isNotEmpty()) ThemeGroupSection(stringResource(R.string.th_group_skins), skins.size, skinsOpen, { skinsOpen = !skinsOpen }) {
-                for (t in skins) row(t)
+                Column(Modifier.padding(start = 12.dp)) {
+                    for (brand in skinsByBrand.keys.filterNotNull().sorted()) {
+                        val themes = skinsByBrand.getValue(brand)
+                        val expanded = brand in openBrands
+                        ThemeGroupSection(brand, themes.size, expanded, {
+                            openBrands = if (expanded) openBrands - brand else openBrands + brand
+                        }, nested = true) {
+                            for (t in themes) row(t)
+                        }
+                    }
+                    for (t in skinsByBrand[null].orEmpty()) row(t)
+                }
             }
             ThemeGroupSection(stringResource(R.string.th_group_custom), custom.size, customOpen, { customOpen = !customOpen }) {
                 if (custom.isEmpty()) Text(stringResource(R.string.th_custom_empty), style = MaterialTheme.typography.bodyMedium,
@@ -218,11 +231,12 @@ private fun ThemeSheet(onDismiss: () -> Unit) {
 
 
 @Composable
-private fun ThemeGroupSection(title: String, count: Int, expanded: Boolean, onToggle: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+private fun ThemeGroupSection(title: String, count: Int, expanded: Boolean, onToggle: () -> Unit, nested: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     val arrow by animateFloatAsState(if (expanded) 180f else 0f, label = "themeGroupArrow")
-    HorizontalDivider()
+    if (!nested) HorizontalDivider()
     Row(Modifier.fillMaxWidth().clickable(onClick = onToggle).padding(horizontal = 4.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+        Text(title, style = if (nested) MaterialTheme.typography.labelLarge else MaterialTheme.typography.titleMedium,
+            color = if (nested) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
         Text(count.toString(), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(end = 8.dp))
         Icon(Icons.Rounded.ExpandMore, stringResource(if (expanded) R.string.th_collapse else R.string.th_expand), Modifier.rotate(arrow))

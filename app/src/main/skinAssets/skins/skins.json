@@ -1,6 +1,7 @@
 [
  {
   "id": "skin-galaxy-nexus",
+  "skinBrand": "Samsung",
   "name": "Galaxy Nexus",
   "glyphs": "HOLO",
   "barColor": -16777216,
@@ -25,6 +26,7 @@
  },
  {
   "id": "skin-galaxy-s",
+  "skinBrand": "Samsung",
   "name": "Galaxy S",
   "glyphs": "HOLO",
   "barColor": -16777216,
@@ -77,6 +79,7 @@
  },
  {
   "id": "skin-galaxy-s2",
+  "skinBrand": "Samsung",
   "name": "Galaxy S2",
   "glyphs": "SUNSET",
   "barColor": -16777216,
@@ -129,6 +132,7 @@
  },
  {
   "id": "skin-galaxy-s3-blue",
+  "skinBrand": "Samsung",
   "name": "Galaxy S3 (Blue)",
   "glyphs": "HOLO",
   "barColor": -16777216,
@@ -208,6 +212,7 @@
  },
  {
   "id": "skin-galaxy-s3-white",
+  "skinBrand": "Samsung",
   "name": "Galaxy S3 (White)",
   "glyphs": "HOLO",
   "barColor": -16777216,
@@ -287,6 +292,7 @@
  },
  {
   "id": "skin-galaxy-s3-mini",
+  "skinBrand": "Samsung",
   "name": "Galaxy S3 Mini",
   "glyphs": "SUNSET",
   "barColor": -16777216,
@@ -339,6 +345,7 @@
  },
  {
   "id": "skin-htc-desire-hd",
+  "skinBrand": "HTC",
   "name": "HTC Desire HD",
   "glyphs": "SUNSET",
   "barColor": -16777216,
@@ -400,6 +407,7 @@
  },
  {
   "id": "skin-htc-one-m7",
+  "skinBrand": "HTC",
   "name": "HTC One M7",
   "glyphs": "SUNSET",
   "barColor": -16777216,
@@ -443,6 +451,7 @@
  },
  {
   "id": "skin-nexus-5",
+  "skinBrand": "Google",
   "name": "Nexus 5",
   "glyphs": "LOLLIPOP",
   "barColor": -16777216,
@@ -467,6 +476,7 @@
  },
  {
   "id": "skin-nexus-one",
+  "skinBrand": "Google",
   "name": "Nexus One",
   "glyphs": "HOLO",
   "barColor": -234157301,
@@ -537,6 +547,7 @@
  },
  {
   "id": "skin-redmi-1s",
+  "skinBrand": "Xiaomi",
   "name": "Redmi 1S",
   "glyphs": "HOLO",
   "barColor": -16777216,
@@ -589,6 +600,7 @@
  },
  {
   "id": "skin-xperia-p",
+  "skinBrand": "Sony",
   "name": "Xperia P",
   "glyphs": "SUNSET",
   "barColor": -16777216,
@@ -641,6 +653,7 @@
  },
  {
   "id": "skin-xperia-u",
+  "skinBrand": "Sony",
   "name": "Xperia U",
   "glyphs": "SUNSET",
   "barColor": -16777216,
