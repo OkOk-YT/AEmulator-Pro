@@ -556,7 +556,7 @@ fun Library(model: LibraryModel) {
     }
 
     if ((imp.active || imp.error != null || imp.done != null) && imp.choice == null) {
-        ImportDialog(imp, onCancel = model::cancelImport, onDismiss = model::dismissImport,
+        ImportDialog(imp, onCancel = model::cancelImport, onDismiss = model::dismissImport, onRetry = model::retryImport,
             onStart = { img -> model.dismissImport(); VmActivity.start(ctx, img.id) })
     }
     
@@ -882,12 +882,13 @@ private fun PartitionChoiceDialog(prompt: PartitionPrompt, onPick: (Int) -> Unit
 
 
 @Composable
-private fun ImportDialog(s: ImportState, onCancel: () -> Unit, onDismiss: () -> Unit, onStart: (GuestImage) -> Unit) {
+private fun ImportDialog(s: ImportState, onCancel: () -> Unit, onDismiss: () -> Unit, onRetry: () -> Unit, onStart: (GuestImage) -> Unit) {
     if (s.error != null) {
         ErrorDialog(
             title = stringResource(R.string.import_failed),
             subtitle = s.file,
-            message = stringResource(R.string.import_error_desc),
+            message = s.error,
+            onRetry = onRetry.takeIf { s.canRetry },
             onDismiss = onDismiss,
             logText = s.log.takeIf { it.isNotEmpty() }?.joinToString("\n")
         )
