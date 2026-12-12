@@ -185,6 +185,8 @@ import app.aemu.core.DisplayGeometry
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.material.icons.rounded.ScreenRotation
 import androidx.compose.material.icons.rounded.AspectRatio
+import androidx.compose.material.icons.rounded.Fingerprint
+import androidx.compose.material.icons.rounded.Flip
 
 
 object VmHost {
@@ -1637,8 +1639,10 @@ open class VmActivity : ComponentActivity() {
                     DropdownMenuItem(text = { Text(stringResource(R.string.m_device)) }, leadingIcon = { Icon(Icons.Rounded.Tune, null) },
                         enabled = running && vm.img.api >= 17, onClick = { menu = false; dialog = Dlg.DEVICE })
                     DropdownMenuItem(text = { Text(stringResource(R.string.fp_preview_title)) },
+                        leadingIcon = { Icon(Icons.Rounded.Fingerprint, contentDescription = null) },
                         enabled = running, onClick = { menu = false; dialog = Dlg.FINGERPRINT })
                     DropdownMenuItem(text = { Text(stringResource(R.string.fold_posture)) },
+                        leadingIcon = { Icon(Icons.Rounded.Flip, contentDescription = null) },
                         onClick = { menu = false; dialog = Dlg.FOLD })
                     DropdownMenuItem(text = { Text(stringResource(R.string.thermal_menu)) }, leadingIcon = { Icon(Icons.Rounded.Thermostat, null) },
                         onClick = { menu = false; dialog = Dlg.THERMAL })
