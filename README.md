@@ -58,14 +58,14 @@ cd AEmulator-Pro
 ./gradlew copyReleaseApks
 ```
 
-## Credits
+## Credits use forked: somerandomusername2
 
 AEmulator Pro grew out of the HTC Desire HD and HTC One M7 emulators by [the original author](https://t.me/istratiit_ech). Their engine made this project possible.
 
-This fork is maintained by [Joakso97](https://github.com/Joakso97), who added the extra features and fixes.
+This fork is maintained by [Joakso97](https://github.com/OkOk-YT), who added the extra features and fixes.
 
 This is a modified fork of [uxazu/AEmulator](https://github.com/uxazu/AEmulator), which additionally uses many features from [drel4/AEmulator-Sunset](https://github.com/drel4/AEmulator-Sunset).
-## Links
+## Links Credit
 
 - AEmulator Plus: [GitHub](https://github.com/somerandomusernam2/AEmulator-Plus) · [Releases](https://github.com/somerandomusernam2/AEmulator-Plus/releases)
 - My fork: [Joakso97/AEmulator-Pro](https://github.com/Joakso97/AEmulator-Pro)
