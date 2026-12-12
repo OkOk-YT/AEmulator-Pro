@@ -124,8 +124,11 @@ static inline uint32_t v3d_rgb565_to_rgba(uint32_t c) {
     uint32_t r = (c >> 11) & 31, g = (c >> 5) & 63, b = c & 31;
     return ((r << 3) | (r >> 2)) | ((((g << 2) | (g >> 4))) << 8) | ((((b << 3) | (b >> 2))) << 16) | 0xff000000u;
 }
-static inline uint32_t v3d_rgba_to_rgb565(uint32_t c) {
-    return (((c & 0xff) >> 3) << 11) | ((((c >> 8) & 0xff) >> 2) << 5) | (((c >> 16) & 0xff) >> 3);
+static const uint8_t kBayer4[16] = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
+static inline int dither5(int v, int t) { int q = (v * 31 + (t - 8) * 16 + 127) / 255; return q < 0 ? 0 : q > 31 ? 31 : q; }
+static inline int dither6(int v, int t) { int q = (v * 63 + (t - 8) * 8 + 127) / 255; return q < 0 ? 0 : q > 63 ? 63 : q; }
+static inline uint32_t v3d_rgba_to_rgb565(uint32_t c, int t) {
+    return (uint32_t)((dither5((int)(c & 0xff), t) << 11) | (dither6((int)((c >> 8) & 0xff), t) << 5) | dither5((int)((c >> 16) & 0xff), t));
 }
 static uint32_t v3d_lut565[65536];
 static int v3d_lut_ready;
@@ -870,13 +873,13 @@ static int v3d_tile_store(struct v3d_job *job, uint32_t addr, int bpp) {
         const uint32_t *t = &job->tile[y * V3D_TILE];
         uint8_t *d = base + off;
         if (off + (uint32_t)cols * bpp <= av) {
-            if (bpp == 2) { for (int x = 0; x < cols; x++) v3d_st16(d + 2 * x, v3d_rgba_to_rgb565(t[x])); }
+            if (bpp == 2) { for (int x = 0; x < cols; x++) v3d_st16(d + 2 * x, v3d_rgba_to_rgb565(t[x], kBayer4[(((y0 + y) & 3) << 2) | ((x0 + x) & 3)])); }
             else { for (int x = 0; x < cols; x++) v3d_stw(d + 4 * x, t[x]); }
         } else {
             for (int x = 0; x < cols; x++) {
                 uint32_t o = off + (uint32_t)x * bpp;
                 if (o + bpp > av) continue;
-                if (bpp == 2) v3d_st16(base + o, v3d_rgba_to_rgb565(t[x])); else v3d_stw(base + o, t[x]);
+                if (bpp == 2) v3d_st16(base + o, v3d_rgba_to_rgb565(t[x], kBayer4[(((y0 + y) & 3) << 2) | ((x0 + x) & 3)])); else v3d_stw(base + o, t[x]);
             }
         }
     }

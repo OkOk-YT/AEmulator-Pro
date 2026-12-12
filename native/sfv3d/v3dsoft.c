@@ -90,6 +90,11 @@ static inline u32 px_get(const u8 *row, u32 x, u32 fmt)
 
 static inline u32 div255(u32 v) { v += 128; return (v + (v >> 8)) >> 8; }
 
+static const u8 kBayer4[16] = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
+static inline int dither5(int v, int t) { int q = (v * 31 + (t - 8) * 16 + 127) / 255; return q < 0 ? 0 : q > 31 ? 31 : q; }
+static inline int dither6(int v, int t) { int q = (v * 63 + (t - 8) * 8 + 127) / 255; return q < 0 ? 0 : q > 63 ? 63 : q; }
+static inline u16 pack565(int r, int g, int b, int t) { return (u16)((dither5(r, t) << 11) | (dither6(g, t) << 5) | dither5(b, t)); }
+
  
 static u32 udiv(u32 n, u32 d)
 {
@@ -245,7 +250,7 @@ i32 v3d_soft_compose(void *self, u32 fmt, u32 addr, u32 stride, u32 d0, u32 d1,
                 if (sg > 255) { sg = 255; }
                 if (sb > 255) { sb = 255; }
             }
-            if (dbpp == 2) ((u16 *)drow)[x] = (u16)(((sr >> 3) << 11) | ((sg >> 2) << 5) | (sb >> 3));
+            if (dbpp == 2) ((u16 *)drow)[x] = pack565((int)sr, (int)sg, (int)sb, kBayer4[((y & 3) << 2) | (x & 3)]);
             else { u8 *q = drow + x * 4; if (dfmt == 5) { q[0] = sb; q[1] = sg; q[2] = sr; } else { q[0] = sr; q[1] = sg; q[2] = sb; } q[3] = 0xff; }
         }
     }

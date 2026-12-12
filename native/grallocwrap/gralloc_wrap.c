@@ -94,6 +94,11 @@ static int rd_full(int fd, void *buf, unsigned long n) {
     while (n) { long k = read(fd, p, n); if (k <= 0) return -1; p += k; n -= (unsigned long)k; }
     return 0;
 }
+static const uint8_t kBayer4[16] = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
+static inline int dither5(int v, int t) { int q = (v * 31 + (t - 8) * 16 + 127) / 255; return q < 0 ? 0 : q > 31 ? 31 : q; }
+static inline int dither6(int v, int t) { int q = (v * 63 + (t - 8) * 8 + 127) / 255; return q < 0 ? 0 : q > 63 ? 63 : q; }
+static inline uint16_t pack565(int r, int g, int b, int t) { return (uint16_t)((dither5(r, t) << 11) | (dither6(g, t) << 5) | dither5(b, t)); }
+
 static void gpu_fetch(struct meta_note *n, void *va) {
     struct { uint32_t op, len; uint64_t id, frame; uint32_t w, h; } __attribute__((packed)) q = { OP_BUF_READ, 24, n->id, n->pad[1], (uint32_t)n->w, (uint32_t)n->h };
     uint32_t ok = 0;
@@ -120,7 +125,7 @@ static void gpu_fetch(struct meta_note *n, void *va) {
                 int k = n->w - x < 4096 ? n->w - x : 4096;
                 bad = rd_full(g_gl, row, (unsigned long)k * 4) < 0;
                 if (n->format == 4) for (int i = 0; i < k; i++)
-                    ((uint16_t *)dst)[x + i] = (uint16_t)((row[i * 4] >> 3) << 11 | (row[i * 4 + 1] >> 2) << 5 | row[i * 4 + 2] >> 3);
+                    ((uint16_t *)dst)[x + i] = pack565(row[i * 4], row[i * 4 + 1], row[i * 4 + 2], kBayer4[((y & 3) << 2) | ((x + i) & 3)]);
                 x += k;
             }
         }

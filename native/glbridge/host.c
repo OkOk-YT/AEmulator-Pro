@@ -927,7 +927,7 @@ static void present_drop(void) {
 }
 static GLuint present_program(void) {
     static const char *vs = "attribute vec2 p; varying vec2 t; void main() { t = vec2(p.x * 0.5 + 0.5, 0.5 - p.y * 0.5); gl_Position = vec4(p, 0.0, 1.0); }";
-    static const char *fs = "precision mediump float; uniform sampler2D s; varying vec2 t; void main() { gl_FragColor = vec4(texture2D(s, t).rgb, 1.0); }";
+    static const char *fs = "precision highp float; uniform sampler2D s; varying vec2 t; void main() { gl_FragColor = vec4(texture2D(s, t).rgb, 1.0); }";
     GLuint v = glCreateShader(GL_VERTEX_SHADER), f = glCreateShader(GL_FRAGMENT_SHADER), pr = glCreateProgram();
     glShaderSource(v, 1, &vs, 0); glCompileShader(v);
     glShaderSource(f, 1, &fs, 0); glCompileShader(f);
@@ -962,11 +962,14 @@ static uint32_t present(uint64_t id, int w, int h) {
     if (C->pctx != EGL_NO_CONTEXT && eglGetCurrentContext() == C->pctx) {
         static unsigned long use;
         GLuint tex = 0;
+        EGLSyncKHR sync = EGL_NO_SYNC_KHR;
+        int ready = 0;
         int k = 0;
         if (!C->pprog) C->pprog = present_program();
         pthread_mutex_lock(&g_lock);
         for (int i = 0; i < 512; i++) if (g_buf[i].id == id && g_buf[i].w == w && g_buf[i].h == h) {
             struct hbuf *b = &g_buf[i];
+            sync = b->sync;
             for (int j = 0; j < 4; j++) {
                 if (C->ptex[j].id == id && C->ptex[j].serial == b->serial) { k = j; tex = C->ptex[j].tex; break; }
                 if (C->ptex[j].use < C->ptex[k].use) k = j;
@@ -987,21 +990,29 @@ static uint32_t present(uint64_t id, int w, int h) {
             known = 1;
             break;
         }
+        if (known && sync == EGL_NO_SYNC_KHR) ready = 1;
+        else if (known) {
+            EGLint wr = eglClientWaitSyncKHR(g_dpy, sync, 0, 20 * 1000000LL);
+            ready = wr == EGL_CONDITION_SATISFIED_KHR || wr == EGL_TRUE;
+        }
         pthread_mutex_unlock(&g_lock);
-        if (known && live) {
+        if (ready && live) {
             EGLint sw = 0, sh = 0;
             eglQuerySurface(g_dpy, C->psurf, EGL_WIDTH, &sw); eglQuerySurface(g_dpy, C->psurf, EGL_HEIGHT, &sh);
             glViewport(0, 0, sw, sh);
             glBindTexture(GL_TEXTURE_2D, tex);
-            glEnableVertexAttribArray(0);
-            glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 0, quad);
-            glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
-            if (!eglSwapBuffers(g_dpy, C->psurf)) {          
-                eglMakeCurrent(g_dpy, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
-                eglDestroySurface(g_dpy, C->psurf); C->psurf = EGL_NO_SURFACE;
+            GLint complete = 0;
+            glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_COMPLETE, &complete);
+            if (complete) {
+                glEnableVertexAttribArray(0);
+                glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 0, quad);
+                glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+                if (!eglSwapBuffers(g_dpy, C->psurf)) {
+                    eglMakeCurrent(g_dpy, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
+                    eglDestroySurface(g_dpy, C->psurf); C->psurf = EGL_NO_SURFACE;
+                } else g_presented++;
             }
         }
-        if (known) g_presented++;
     }
     pthread_mutex_unlock(&g_win_lock);
     return known;

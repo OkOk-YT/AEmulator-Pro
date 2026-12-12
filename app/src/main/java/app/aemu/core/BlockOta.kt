@@ -63,6 +63,10 @@ internal object BlockOta {
         return max
     }
 
+    fun isFull(prog: Program): Boolean = prog.commands.none { it.firstOrNull() in SOURCE_COMMANDS }
+
+    private val SOURCE_COMMANDS = setOf("move", "bsdiff", "imgdiff", "stash")
+
     fun count(r: LongArray): Long {
         var n = 0L
         var i = 0
@@ -455,6 +459,7 @@ internal object BlockOta {
                     
                     
                     val total = imageBlocks(prog)
+                    if (isFull(prog)) img.setLength(0)
                     if (img.length() < total * BLOCK) img.setLength(total * BLOCK)
                     val newBuf = ByteArray(1 shl 20)
                     for ((n, c) in prog.commands.withIndex()) {

@@ -76,4 +76,19 @@ class BlockOtaVerifyTest {
             assertTrue(e.message!!, e.message!!.contains("frobnicate"))
         }
     }
+
+    @Test fun `a new-only transfer list is full and a move list is not`() {
+        assertTrue(BlockOta.isFull(BlockOta.parse("1\n2\nnew 2,0,2")))
+        assertFalse(BlockOta.isFull(BlockOta.parse(list(sha(image(8), 0, 2)))))
+    }
+
+    @Test fun `a full transfer list does not keep old blocks it does not cover`() {
+        val img = image(4)
+        val patch = File.createTempFile("patch-", ".dat").also { it.deleteOnExit() }
+        BlockOta.apply(img, BlockOta.parse("1\n3\nnew 2,0,2"), ByteArray(2 * blk) { 7 }.inputStream(), patch, work()) {}
+        val out = img.readBytes()
+        assertEquals(3 * blk, out.size)
+        assertTrue(out.copyOfRange(0, 2 * blk).all { it == 7.toByte() })
+        assertTrue(out.copyOfRange(2 * blk, 3 * blk).all { it == 0.toByte() })
+    }
 }

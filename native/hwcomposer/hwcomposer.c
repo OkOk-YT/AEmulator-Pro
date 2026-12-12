@@ -290,10 +290,15 @@ static void fb_flush(void) {
     }
 }
 
+static const uint8_t kBayer4[16] = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
+static inline int dither5(int v, int t) { int q = (v * 31 + (t - 8) * 16 + 127) / 255; return q < 0 ? 0 : q > 31 ? 31 : q; }
+static inline int dither6(int v, int t) { int q = (v * 63 + (t - 8) * 8 + 127) / 255; return q < 0 ? 0 : q > 63 ? 63 : q; }
+static inline uint16_t pack565(int r, int g, int b, int t) { return (uint16_t)((dither5(r, t) << 11) | (dither6(g, t) << 5) | dither5(b, t)); }
+
 static void put_px(int x, int y, uint8_t r, uint8_t g, uint8_t b) {
     if (g_fbbpp == 16) {
         uint16_t *d = (uint16_t *)(g_frame + (size_t)y * g_fb_linebytes) + x;
-        *d = (uint16_t)(((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3));
+        *d = pack565(r, g, b, kBayer4[((y & 3) << 2) | (x & 3)]);
     } else {
         uint8_t *d = g_frame + (size_t)y * g_fb_linebytes + (size_t)x * 4;
         d[0] = r; d[1] = g; d[2] = b; d[3] = 0xff;
@@ -408,7 +413,7 @@ static void present_buffer(buffer_handle_t h) {
             if (g_fbbpp == 16) memcpy(g_frame + (size_t)y * g_fb_linebytes, s, (size_t)g_w * 2);
             else for (int x = 0; x < g_w; x++) {
                 uint16_t p = s[x];
-                put_px(x, y, (uint8_t)((p >> 11) << 3), (uint8_t)(((p >> 5) & 63) << 2), (uint8_t)((p & 31) << 3));
+                { uint32_t r5 = p >> 11, g6 = (p >> 5) & 63, b5 = p & 31; put_px(x, y, (uint8_t)((r5 << 3) | (r5 >> 2)), (uint8_t)((g6 << 2) | (g6 >> 4)), (uint8_t)((b5 << 3) | (b5 >> 2))); }
             }
         }
     }

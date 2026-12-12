@@ -1460,6 +1460,11 @@ EXPORT EGLBoolean eglWaitClient(void) { return eglWaitGL(); }
 
  
  
+static const uint8_t kBayer4[16] = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
+static inline int dither5(int v, int t) { int q = (v * 31 + (t - 8) * 16 + 127) / 255; return q < 0 ? 0 : q > 31 ? 31 : q; }
+static inline int dither6(int v, int t) { int q = (v * 63 + (t - 8) * 8 + 127) / 255; return q < 0 ? 0 : q > 63 ? 63 : q; }
+static inline uint16_t pack565(int r, int g, int b, int t) { return (uint16_t)((dither5(r, t) << 11) | (dither6(g, t) << 5) | dither5(b, t)); }
+
 static EGLBoolean bridge_swap(struct ts *T, struct esurf *s) {
     if (s->kind != S_WINDOW) return 1;
     win_dequeue(s);
@@ -1491,7 +1496,7 @@ static EGLBoolean bridge_swap(struct ts *T, struct esurf *s) {
             for (uint32_t y = 0; y < h; y++) {
                 const uint8_t *src = s->tmp + (size_t)(h - 1 - y) * w * 4;
                 uint16_t *dst = (uint16_t *)(va + (size_t)y * (uint32_t)b->stride * 2);
-                for (uint32_t x = 0; x < w; x++, src += 4) dst[x] = (uint16_t)((src[0] >> 3) << 11 | (src[1] >> 2) << 5 | src[2] >> 3);
+                for (uint32_t x = 0; x < w; x++, src += 4) dst[x] = pack565(src[0], src[1], src[2], kBayer4[((y & 3) << 2) | (x & 3)]);
             }
         } else for (uint32_t y = 0; y < h; y++)
             memcpy(va + (size_t)y * (uint32_t)b->stride * 4, s->tmp + (size_t)(h - 1 - y) * w * 4, (size_t)w * 4);

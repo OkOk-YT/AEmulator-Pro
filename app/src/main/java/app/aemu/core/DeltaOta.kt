@@ -36,7 +36,9 @@ class OtaMetadata(
     val postBuild: String?,
     val preDevice: List<String>,
     val postTimestamp: Long?,
-)
+) {
+    val full: Boolean get() = preBuild.isEmpty()
+}
 
 
 object DeltaOta {
@@ -292,7 +294,8 @@ object DeltaOta {
             ?: throw OtaException("this system's build.prop has neither ro.build.fingerprint nor ro.build.thumbprint", R.string.ota_this_system_s_build_prop_has)
         if (fingerprint == null && parseBuild(cur) == null)
             throw OtaException("this system's ro.build.thumbprint is not in the expected form: $cur", R.string.ota_this_system_s_ro_build_thumbprint, cur)
-        if (m.preBuild.isEmpty()) throw OtaException("this is not a delta OTA (its metadata has no pre-build)", R.string.ota_this_is_not_a_delta_ota)
+        val full = m.full
+        if (full && m.postBuild == null) throw OtaException("this is not a delta OTA (its metadata has no pre-build)", R.string.ota_this_is_not_a_delta_ota)
         val device = props["ro.product.device"].orEmpty()
         
         if (m.preDevice.isNotEmpty() && (fingerprint != null || device.isNotEmpty())) {
@@ -301,8 +304,8 @@ object DeltaOta {
         }
         if (m.postBuild != null && matchBuild(cur, m.postBuild) != Match.NONE)
             throw OtaException("this system is already at the build this OTA updates to", R.string.ota_this_system_is_already_at_the)
-        val matches = m.preBuild.map { matchBuild(cur, it) }
-        if (matches.all { it == Match.NONE }) {
+        val matches = if (full) emptyList() else m.preBuild.map { matchBuild(cur, it) }
+        if (!full && matches.all { it == Match.NONE }) {
             val pre = m.preBuild.joinToString(" or ")
             if (fingerprint == null)
                 throw OtaException("this OTA updates $pre, but this system is thumbprint $cur", R.string.ota_updates_but_thumbprint, m.preBuild.joinToString(" / "), cur)
@@ -311,7 +314,7 @@ object DeltaOta {
         val built = props["ro.build.date.utc"]?.toLongOrNull()
         if (built != null && m.postTimestamp != null && built > m.postTimestamp)
             throw OtaException("this OTA is older than the installed system (downgrade)", R.string.ota_this_ota_is_older_than_the)
-        return Verified(cur, matches.none { it == Match.EXACT })
+        return Verified(cur, !full && matches.none { it == Match.EXACT })
     }
 
     
@@ -1057,12 +1060,13 @@ object DeltaOta {
 
     
     private fun preChecks(zip: ZipFile, step: BlockStep, prog: BlockOta.Program, plan: Plan, image: File, staging: File, progress: (Msg) -> Unit,
-                          modified: List<String> = emptyList()) {
+                          modified: List<String> = emptyList(), full: Boolean = false) {
         val why = if (modified.isEmpty()) "" else " ${modified.size} files of /system were changed by the app or by you and cannot be rebuilt, e.g. ${modified.take(12).joinToString(", ")}; the OTA reads them."
         val modifiedList = modified.take(12).joinToString(", ")
+        val skipSource = full || BlockOta.isFull(prog)
         for (c in plan.rangeChecks) {
             if (c.partition != step.partition) continue
-            if (c.after) continue
+            if (c.after || skipSource) continue
             if (c.orVerify == null) {
                 if (modified.isNotEmpty() && BlockOta.rangeSha1(image, BlockOta.ranges(c.ranges)) != c.sha)
                     throw OtaException("the system image of this VM is not the one this OTA was made for." + why + " Nothing was changed.",
@@ -1083,14 +1087,14 @@ object DeltaOta {
     }
 
     
-    private fun blockUpdates(paths: VmPaths, zip: ZipFile, plan: Plan, staging: File, progress: (Msg) -> Unit): List<BlockSync> =
-        plan.blocks.map { blockUpdate(paths, zip, plan, it, staging, progress) }
+    private fun blockUpdates(paths: VmPaths, zip: ZipFile, plan: Plan, staging: File, progress: (Msg) -> Unit, full: Boolean): List<BlockSync> =
+        plan.blocks.map { blockUpdate(paths, zip, plan, it, staging, progress, full) }
 
-    private fun blockUpdate(paths: VmPaths, zip: ZipFile, plan: Plan, step: BlockStep, staging: File, progress: (Msg) -> Unit): BlockSync =
+    private fun blockUpdate(paths: VmPaths, zip: ZipFile, plan: Plan, step: BlockStep, staging: File, progress: (Msg) -> Unit, full: Boolean): BlockSync =
         when {
-            SystemLayout.file(paths.dir, step.partition).isFile -> blockUpdateExt4(paths, zip, plan, step, staging, progress)
-            step.partition == "system" && SquashLayout.file(paths.dir).isFile -> blockUpdateSquashLayout(paths, zip, plan, step, staging, progress)
-            step.partition == "system" && StockImage.file(paths.dir).isFile -> blockUpdateSquash(paths, zip, plan, step, staging, progress)
+            SystemLayout.file(paths.dir, step.partition).isFile -> blockUpdateExt4(paths, zip, plan, step, staging, progress, full)
+            step.partition == "system" && SquashLayout.file(paths.dir).isFile -> blockUpdateSquashLayout(paths, zip, plan, step, staging, progress, full)
+            step.partition == "system" && StockImage.file(paths.dir).isFile -> blockUpdateSquash(paths, zip, plan, step, staging, progress, full)
             else -> throw OtaException(noLayout(step.partition))
         }
 
@@ -1143,7 +1147,7 @@ object DeltaOta {
         return out
     }
 
-    private fun blockUpdateExt4(paths: VmPaths, zip: ZipFile, plan: Plan, step: BlockStep, staging: File, progress: (Msg) -> Unit): BlockSync {
+    private fun blockUpdateExt4(paths: VmPaths, zip: ZipFile, plan: Plan, step: BlockStep, staging: File, progress: (Msg) -> Unit, full: Boolean): BlockSync {
         val lf = SystemLayout.file(paths.dir, step.partition)
         if (!lf.isFile) throw OtaException(noLayout(step.partition))
         val old = try {
@@ -1164,7 +1168,7 @@ object DeltaOta {
         
         val bad = SystemLayout.rebuild(lf, image, { f -> stockBytes(paths, old.prefix, f) }, progress).toSet()
         val before = if (bad.isEmpty()) emptyMap() else digestsOf(image, bad)
-        preChecks(zip, step, prog, plan, image, staging, progress, bad.toList().sorted())
+        preChecks(zip, step, prog, plan, image, staging, progress, bad.toList().sorted(), full)
 
         
         runTransfer(zip, step, prog, image, staging, progress)
@@ -1233,7 +1237,7 @@ object DeltaOta {
     }
 
     
-    private fun blockUpdateSquash(paths: VmPaths, zip: ZipFile, plan: Plan, step: BlockStep, staging: File, progress: (Msg) -> Unit): BlockSync {
+    private fun blockUpdateSquash(paths: VmPaths, zip: ZipFile, plan: Plan, step: BlockStep, staging: File, progress: (Msg) -> Unit, full: Boolean): BlockSync {
         val base = StockImage.file(paths.dir)
         if (!base.isFile) throw OtaException(NO_LAYOUT)
         if (!StockImage.isSquash(base)) throw OtaException("the stock system image kept for this VM is not readable. Import the stock firmware again.", R.string.ota_the_stock_system_image_kept_for)
@@ -1246,7 +1250,7 @@ object DeltaOta {
         val image = File(staging, "system.img")
         progress(Msg("Copying the stock system image", R.string.ota_copying_the_stock_system_image))
         base.inputStream().use { i -> image.outputStream().use { o -> i.copyTo(o, 1 shl 20) } }
-        preChecks(zip, step, prog, plan, image, staging, progress)
+        preChecks(zip, step, prog, plan, image, staging, progress, full = full)
 
         
         runTransfer(zip, step, prog, image, staging, progress)
@@ -1313,7 +1317,7 @@ object DeltaOta {
     }
 
     
-    private fun blockUpdateSquashLayout(paths: VmPaths, zip: ZipFile, plan: Plan, step: BlockStep, staging: File, progress: (Msg) -> Unit): BlockSync {
+    private fun blockUpdateSquashLayout(paths: VmPaths, zip: ZipFile, plan: Plan, step: BlockStep, staging: File, progress: (Msg) -> Unit, full: Boolean): BlockSync {
         val lf = SquashLayout.file(paths.dir)
         val old = try {
             SquashLayout.load(lf)
@@ -1343,7 +1347,7 @@ object DeltaOta {
                 "A SquashFS system image can only be rebuilt from unmodified files. Nothing was changed.",
                 R.string.ota_squash_files_modified, bad.size, list)
         }
-        preChecks(zip, step, prog, plan, image, staging, progress)
+        preChecks(zip, step, prog, plan, image, staging, progress, full = full)
 
         
         runTransfer(zip, step, prog, image, staging, progress)
@@ -1486,7 +1490,7 @@ object DeltaOta {
                 if (paths.dir.usableSpace < need) throw OtaException("not enough free space: ${need shr 20} MB are needed", R.string.ota_not_enough_free_space_mb_are, need shr 20)
 
                 
-                val blocks = if (plan.blocks.isNotEmpty()) blockUpdates(paths, zip, plan, staging, progress) else emptyList()
+                val blocks = if (plan.blocks.isNotEmpty()) blockUpdates(paths, zip, plan, staging, progress, prep.meta.full) else emptyList()
                 usedBlock = plan.blocks.isNotEmpty()
 
                 
