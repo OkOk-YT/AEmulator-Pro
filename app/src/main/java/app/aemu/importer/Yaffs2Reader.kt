@@ -405,8 +405,8 @@ class Yaffs2Reader(private val src: RandomSource, private val checkCancelled: ()
         }
 
         
-        // In-band YAFFS2 uses the last 16 bytes of each physical page for packed tags.
-        // The physical stride stays unchanged, but file chunks hold fewer payload bytes.
+
+
         private fun detectInband(src: RandomSource): Geometry? {
             var best: Geometry? = null
             var bestScore = 0

@@ -3508,15 +3508,15 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
 
     fun installApk(apkOnSdcard: String): String = guestShell("pm install -r $apkOnSdcard", 600_000)
 
-    /**
-     * Stage an APK inside the guest's own filesystem and install it from there.
-     *
-     * Installing from the shared vfat SD card ("/sdcard/aemu-install.apk") makes the
-     * guest package manager fail with INSTALL_FAILED_INVALID_APK: the file there is
-     * exposed with the host's ownership/mode rather than the guest's shell user, so
-     * installd cannot read/parse it. /data/local/tmp is a real guest directory and is
-     * the path the project's guest tests install from after a chmod 0644.
-     */
+
+
+
+
+
+
+
+
+
     fun installApkFrom(input: InputStream): String {
         val apk = File(paths.root, STAGED_APK_PATH.removePrefix("/"))
         apk.parentFile?.mkdirs()

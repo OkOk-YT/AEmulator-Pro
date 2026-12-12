@@ -836,7 +836,7 @@ class Importer(
     }
 
     private fun isEncryptedZipEntry(e: ZipArchiveEntry): Boolean =
-        e.method == 99 || // WinZip AES
+        e.method == 99 ||
             e.generalPurposeBit?.usesEncryption() == true || e.generalPurposeBit?.usesStrongEncryption() == true
 
     private fun checkNoEncryptedZipEntries(entries: List<ZipArchiveEntry>) {

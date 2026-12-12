@@ -1,35 +1,35 @@
-/*
- * gralloc1_aemu.c -- minimal, self-contained Gralloc1 module for the 32-bit MT8696 guest.
- *
- * Built as vendor/lib/hw/gralloc.default.so (ARMv7).  Replaces the stock AOSP gralloc0 module, which only
- * accepts the device names "gpu0"/"fb0" -- so android.hardware.graphics.allocator-service's
- *     hw_get_module("gralloc"); module->methods->open(module, "gralloc", &dev)
- * failed ("IMGAidlAllocator: init:27 Failed to open gralloc") and the service exited, leaving SurfaceFlinger
- * waiting forever for IAllocator/default.
- *
- * What the clients actually call (verified by disassembling the shipped binaries, not guessed):
- *
- *   allocator-service   2 createDescriptor   3 destroyDescriptor   4 setConsumerUsage   5 setDimensions
- *                       6 setFormat          7 setProducerUsage    13 getStride        14 allocate
- *                       16 release           0x45f IMG: (dev, desc64, const char *name, uint64 reservedSize)
- *   mapper@4.0-impl     15 retain  16 release  18 lock  20 unlock  23 validateBufferSize  24 getTransportSize
- *                       2-7,13,14 (isSupported: allocate(dev, 1, &desc, NULL) == test allocate)
- *                       0x454 getReservedRegion  0x455 free metadata  0x45a set metadata  0x45b get metadata
- *                       0x45c flush  0x45d reread  0x45e dump
- *
- * Neither client NULL-checks what getFunction() returns, so getFunction() NEVER returns NULL for anything in the
- * ranges they use: unimplemented ids get a stub that returns GRALLOC1_ERROR_UNSUPPORTED instead of a crash.
- *
- * Buffers are memfd-backed.  A buffer handle is a native_handle_t with ONE fd (the memfd) and AEMU_NUM_INTS ints;
- * the 64-bit buffer id sits at byte offset 0x18 of the handle, where the mapper reads it.  All process-local state
- * (reference counts, mappings) lives in a table keyed by the handle pointer; the handle itself carries only
- * immutable data, so it can be cloned across processes (the mapper's importBuffer clones it with dup()+memcpy()).
- *
- * The device advertises GRALLOC1_CAPABILITY_RELEASE_IMPLY_DELETE: the last release() closes the fd and frees the
- * handle.  The mapper depends on that -- it never closes or frees the handle it cloned.
- *
- * Plain C, no libstdc++, no libgralloc/PowerVR kernel driver.
- */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #include <stdint.h>
 #include <stddef.h>
 #include <stdlib.h>

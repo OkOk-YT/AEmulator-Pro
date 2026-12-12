@@ -1,9 +1,9 @@
-/* Sunset modification, 2026-10-07: synchronous legacy property writes.
- * Android 2.x-4.x's 250ms best-effort ACK can return before the host publishes
- * sys.settings_*_version, leaving a negative Settings cache entry valid.
- * The host accepts protocol 1 for every supported guest. Its socket close is
- * the completion ACK. Never report a timeout as a completed write.
- */
+
+
+
+
+
+
 #ifndef AEMU_PROPERTY_SOCKET
 #define AEMU_PROPERTY_SOCKET "/dev/socket/property_service"
 #endif

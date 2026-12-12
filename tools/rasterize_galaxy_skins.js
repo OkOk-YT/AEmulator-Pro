@@ -1,8 +1,8 @@
-// Rasterize the upstream Galaxy skin SVGs in tools/galaxy-skins-src/ into the
-// PNG frames bundled with the app (see that folder's README for provenance).
-// Requires sharp, e.g.:
-//   npm install sharp --no-save --prefix %TEMP%\skin-raster
-//   node tools/rasterize_galaxy_skins.js
+
+
+
+
+
 const fs = require('fs');
 const path = require('path');
 

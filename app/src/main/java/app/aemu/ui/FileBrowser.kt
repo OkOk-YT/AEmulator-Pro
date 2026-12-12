@@ -259,7 +259,7 @@ private fun readDir(dir: File): Listing {
 private suspend fun folderFiles(dir: File): List<Uri> = withContext(Dispatchers.IO) {
     val scan = this
     val files = mutableListOf<File>()
-    // Do not follow symlinks into unrelated directories or cycles.
+
     Files.walkFileTree(dir.canonicalFile.toPath(), object : SimpleFileVisitor<Path>() {
         override fun preVisitDirectory(dir: Path, attrs: BasicFileAttributes): FileVisitResult {
             scan.ensureActive()
