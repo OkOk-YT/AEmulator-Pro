@@ -4,6 +4,14 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class DisplayGeometryTest {
+    @Test fun pixelScalingCentersNativeSizeWithoutUpscaling() {
+        assertEquals(DisplayGeometry.Rect(480, 800, 300, 460),
+            DisplayGeometry.fit(1080, 1800, 480, 800, 80, 0, false, pixelScaling = true))
+    }
+    @Test fun pixelScalingShrinksToFitBesideControls() {
+        assertEquals(DisplayGeometry.Rect(240, 400, 80, 0),
+            DisplayGeometry.fit(400, 480, 480, 800, 80, 0, false, pixelScaling = true))
+    }
     @Test fun tabletRotationFitsWithoutSwappingOrStretchingGuestPixels() {
         val landscape = DisplayGeometry.fit(1280, 800, 480, 800, 52, 0, false)
         assertEquals(480f / 800f, landscape.width.toFloat() / landscape.height, 0.002f)

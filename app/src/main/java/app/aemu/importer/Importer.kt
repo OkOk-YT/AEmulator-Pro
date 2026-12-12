@@ -2922,7 +2922,11 @@ class Importer(
         if (mount == "system") gotSystem = true
         val geo = fs.geometry
         log("YAFFS2 $mount: $n objects, page ${geo.pageSize}+${geo.spareSize}, " +
-            (if (geo.sequential) "spare-less (sequential), " else "tags at spare+${geo.tagOffset}, start offset ${geo.base}, ") +
+            (when {
+                geo.sequential -> "spare-less (sequential), "
+                geo.inband -> "in-band tags, physical page ${geo.stride}, "
+                else -> "tags at spare+${geo.tagOffset}, start offset ${geo.base}, "
+            }) +
             (if (geo.order == java.nio.ByteOrder.LITTLE_ENDIAN) "LE" else "BE"))
         fs.warnings.forEach { log("YAFFS2 $mount: $it") }
     }

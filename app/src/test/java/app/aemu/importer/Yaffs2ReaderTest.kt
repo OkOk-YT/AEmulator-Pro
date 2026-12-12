@@ -222,6 +222,33 @@ class Yaffs2ReaderTest {
         assertEquals(300L, fs.geometry.base)
         assertArrayEquals(byteArrayOf(4, 5, 6), files(fs).getValue("dir/f"))
     }
+    @Test fun readsInbandTagsWithoutIncludingThemInFileContents() {
+        for (stride in listOf(512, 2048, 4096)) {
+            for (order in listOf(ByteOrder.LITTLE_ENDIAN, ByteOrder.BIG_ENDIAN)) {
+                val payload = stride - 16
+                fun inband(page: ByteArray) = page.copyOf(stride).also {
+                    page.copyInto(it, payload, stride, stride + 16)
+                }
+                val first = ByteArray(payload) { (it % 251).toByte() }
+                val last = byteArrayOf(6, 7, 8)
+                val src = image(
+                    inband(header(1, 1, "", page = stride, order = order)),
+                    inband(header(257, 1, "file", 1, payload + last.size, page = stride, order = order, extra = true)),
+                    inband(data(257, 2, last, stride, order)),
+                    inband(data(257, 1, first, stride, order)),
+                )
+                assertTrue(Yaffs2Reader.probe(src))
+                val fs = Yaffs2Reader(src)
+                assertTrue(fs.geometry.inband)
+                assertEquals(stride, fs.geometry.stride)
+                assertEquals(payload, fs.geometry.pageSize)
+                assertEquals(0, fs.geometry.spareSize)
+                assertEquals(order, fs.geometry.order)
+                assertArrayEquals(first + last, files(fs).getValue("file"))
+            }
+        }
+    }
+
     @Test fun spareLessImageIsRebuiltFromSequentialPages() {
         fun page(b: ByteArray) = b.copyOf(2048)
         val fs = Yaffs2Reader(source(page(header(1, 1, "")) + page(header(257, 1, "dir")) +
