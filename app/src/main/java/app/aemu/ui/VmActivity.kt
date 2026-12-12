@@ -225,6 +225,20 @@ open class VmActivity : ComponentActivity() {
     private var guestW = 0
     private var guestH = 0
     private lateinit var box: FrameLayout
+    private lateinit var foldHinge: View
+    private lateinit var foldCover: android.widget.TextView
+    private var foldPosture by mutableStateOf(FoldPosture.FLAT)
+
+    private enum class FoldPosture(val label: Int) {
+        FLAT(R.string.fold_flat), FLEX(R.string.fold_flex), CLOSED(R.string.fold_closed),
+    }
+
+    private fun applyFoldPosture(posture: FoldPosture) {
+        foldPosture = posture
+        foldHinge.visibility = if (posture == FoldPosture.FLEX) View.VISIBLE else View.GONE
+        foldCover.visibility = if (posture == FoldPosture.CLOSED) View.VISIBLE else View.GONE
+        box.invalidate()
+    }
     private var state by mutableStateOf(GuestVm.State.STOPPED)
     
     private var adbdUp by mutableStateOf(false)
@@ -410,6 +424,25 @@ open class VmActivity : ComponentActivity() {
         guest.passthrough = useBridge
         box.addView(surfaceView, FrameLayout.LayoutParams(-1, -1))
         box.addView(guest, FrameLayout.LayoutParams(-1, -1))
+        foldHinge = View(this).apply {
+            background = android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(0x00000000, 0x99000000.toInt(), 0x00000000),
+            )
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
+        val creaseHeight = (16 * resources.displayMetrics.density).roundToInt().coerceAtLeast(1)
+        box.addView(foldHinge, FrameLayout.LayoutParams(-1, creaseHeight, Gravity.CENTER_VERTICAL))
+        foldCover = android.widget.TextView(this).apply {
+            setBackgroundColor(android.graphics.Color.BLACK)
+            setTextColor(android.graphics.Color.WHITE)
+            gravity = Gravity.CENTER
+            setText(R.string.fold_reopen)
+            isFocusable = true
+            setOnClickListener { applyFoldPosture(FoldPosture.FLAT) }
+        }
+        box.addView(foldCover, FrameLayout.LayoutParams(-1, -1))
+        applyFoldPosture(foldPosture)
         
         frameView = android.widget.ImageView(this).apply { scaleType = android.widget.ImageView.ScaleType.CENTER_CROP }
         root.addView(frameView, FrameLayout.LayoutParams(-1, -1))
@@ -490,9 +523,11 @@ open class VmActivity : ComponentActivity() {
             val area = DisplayGeometry.available(rw, rh, controlsHeightPx, controlsTurns, s.hostResolution)
             val minW = maxOf((96 * resources.displayMetrics.density).toInt(), area.width / 5)
             val minH = maxOf((96 * resources.displayMetrics.density).toInt(), area.height / 5)
-            val frac = userFrac
+            val pixelScaling = s.pixelScaling && !vmTheme.isSkin
+            if (pixelScaling && resizeMode) applyResizeMode(false)
+            val frac = userFrac.takeUnless { pixelScaling }
             val fit = if (frac != null) DisplayGeometry.place(area, frac, minW, minH)
-                else DisplayGeometry.fit(rw, rh, gw, gh, controlsHeightPx, controlsTurns, s.hostResolution)
+                else DisplayGeometry.fit(rw, rh, gw, gh, controlsHeightPx, controlsTurns, s.hostResolution, pixelScaling)
             resizeOverlay?.let { o ->
                 if (o.area != area || o.screen != fit || o.minWidth != minW || o.minHeight != minH) {
                     o.area = area; o.screen = fit; o.minWidth = minW; o.minHeight = minH; o.invalidate()
@@ -833,7 +868,7 @@ open class VmActivity : ComponentActivity() {
         }
     }
 
-    private enum class Dlg { NONE, SMS, CALL, WEA, BATTERY, SHELL, DEVICE, THERMAL, NETDEBUG }
+    private enum class Dlg { NONE, SMS, CALL, WEA, BATTERY, SHELL, DEVICE, THERMAL, NETDEBUG, FOLD }
 
     
     private var menuOffset by mutableStateOf(Offset.Zero)
@@ -1568,7 +1603,8 @@ open class VmActivity : ComponentActivity() {
                         onClick = { menu = false; rotateScreen() })
                     DropdownMenuItem(text = { Text(stringResource(if (resizeMode) R.string.m_resize_done else R.string.m_resize_screen)) },
                         leadingIcon = { Icon(Icons.Rounded.AspectRatio, null) },
-                        enabled = skinLayout == null, onClick = { menu = false; applyResizeMode(!resizeMode) })
+                        enabled = skinLayout == null && !(vm.settings.pixelScaling && !vmTheme.isSkin),
+                        onClick = { menu = false; applyResizeMode(!resizeMode) })
                     if (userFrac != null) DropdownMenuItem(text = { Text(stringResource(R.string.m_resize_reset)) },
                         leadingIcon = { Icon(Icons.Rounded.RestartAlt, null) },
                         onClick = { menu = false; userFrac = null; saveScreenFrac(vm.img.id); updateGuestLayout?.invoke() })
@@ -1597,6 +1633,8 @@ open class VmActivity : ComponentActivity() {
                         enabled = running, onClick = { menu = false; activityLauncher = true })
                     DropdownMenuItem(text = { Text(stringResource(R.string.m_device)) }, leadingIcon = { Icon(Icons.Rounded.Tune, null) },
                         enabled = running && vm.img.api >= 17, onClick = { menu = false; dialog = Dlg.DEVICE })
+                    DropdownMenuItem(text = { Text(stringResource(R.string.fold_posture)) },
+                        onClick = { menu = false; dialog = Dlg.FOLD })
                     DropdownMenuItem(text = { Text(stringResource(R.string.thermal_menu)) }, leadingIcon = { Icon(Icons.Rounded.Thermostat, null) },
                         onClick = { menu = false; dialog = Dlg.THERMAL })
                     DropdownMenuItem(text = { Text(stringResource(R.string.m_netdebug)) }, leadingIcon = { Icon(Icons.Rounded.Lan, null) },
@@ -1651,6 +1689,26 @@ open class VmActivity : ComponentActivity() {
                 Dlg.BATTERY -> BatteryDialog { dialog = Dlg.NONE }
                 Dlg.SHELL -> ShellDialog { dialog = Dlg.NONE }
                 Dlg.DEVICE -> DeviceDialog { dialog = Dlg.NONE }
+                Dlg.FOLD -> AlertDialog(
+                    onDismissRequest = { dialog = Dlg.NONE },
+                    title = { Text(stringResource(R.string.fold_posture)) },
+                    text = {
+                        Column {
+                            Text(stringResource(R.string.fold_preview_hint))
+                            for (posture in FoldPosture.entries) {
+                                Row(Modifier.fillMaxWidth().clickable {
+                                    applyFoldPosture(posture)
+                                    dialog = Dlg.NONE
+                                }, verticalAlignment = Alignment.CenterVertically) {
+                                    androidx.compose.material3.RadioButton(selected = foldPosture == posture, onClick = null,
+                                        modifier = Modifier.padding(12.dp))
+                                    Text(stringResource(posture.label))
+                                }
+                            }
+                        }
+                    },
+                    confirmButton = { TextButton(onClick = { dialog = Dlg.NONE }) { Text(stringResource(R.string.cancel)) } },
+                )
                 Dlg.THERMAL -> ThermalDialog(vm.img) { dialog = Dlg.NONE }
                 Dlg.NETDEBUG -> NetDebugDialog(vm.netDebug, vm.img.id) { dialog = Dlg.NONE }
                 Dlg.NONE -> {}

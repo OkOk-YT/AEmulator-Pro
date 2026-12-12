@@ -10,8 +10,9 @@ import java.util.TreeMap
 class Yaffs2Reader(private val src: RandomSource, private val checkCancelled: () -> Unit = {}) {
     
     data class Geometry(val pageSize: Int, val spareSize: Int, val order: ByteOrder, val tagOffset: Int = 0,
-                        val base: Long = 0L, val sequential: Boolean = false, val rows: Boolean = false) {
-        val stride get() = pageSize + spareSize
+                        val base: Long = 0L, val sequential: Boolean = false, val rows: Boolean = false,
+                        val inband: Boolean = false) {
+        val stride get() = pageSize + spareSize + if (inband) TAG_BYTES else 0
     }
     data class Node(val id: Long, val parent: Long, val name: String, val type: Int,
                     val mode: Int, val size: Long, val alias: String, val equivalent: Long)
@@ -183,7 +184,13 @@ class Yaffs2Reader(private val src: RandomSource, private val checkCancelled: ()
             if (id == 0L) { skippedChunks++; continue }
             replay++
             if (chunk == 0L) {
-                header.clear(); src.read(offset, header)
+                header.clear()
+                if (g.inband && g.pageSize < header.capacity()) {
+                    header.array().fill(0xff.toByte())
+                    header.limit(g.pageSize)
+                }
+                src.read(offset, header)
+                header.limit(header.capacity())
                 val type = header.getInt(0)
                 if (type !in 1..5) { skippedHeaders++; continue }
                 val h = parseHeader(header)
@@ -193,9 +200,9 @@ class Yaffs2Reader(private val src: RandomSource, private val checkCancelled: ()
                 }
                 if (parent == OBJECTID_UNLINKED || parent == OBJECTID_DELETED) { objs.remove(id); continue }
                 val shrink = (extra && rawChunk and EXTRA_SHRINK_FLAG != 0L) ||
-                    unsigned(header, 508) == 1L
+                    unsigned(header, if (g.inband) 492 else 508) == 1L
                 if (extra && rawChunk and EXTRA_SHADOWS_FLAG != 0L) {
-                    val shadowed = unsigned(header, 504)
+                    val shadowed = unsigned(header, if (g.inband) 488 else 504)
                     if (shadowed != 0L && shadowed != 0xffffffffL && shadowed != id) objs.remove(shadowed)
                 }
                 val obj = objs.getOrPut(id) { Obj(id) }
@@ -340,6 +347,7 @@ class Yaffs2Reader(private val src: RandomSource, private val checkCancelled: ()
         private val GEOMETRIES = listOf(2048 to 64, 4096 to 128, 2048 to 128, 4096 to 218,
             4096 to 224, 4096 to 256, 8192 to 256, 512 to 16, 1024 to 32, 4096 to 64, 2048 to 16)
         private val TAG_OFFSETS = intArrayOf(0, 2, 1, 4, 8, 16, 32, 40)
+        private const val TAG_BYTES = 16
         private val SEQUENTIAL_PAGES = intArrayOf(2048, 4096, 1024, 512, 8192)
 
         
@@ -375,7 +383,7 @@ class Yaffs2Reader(private val src: RandomSource, private val checkCancelled: ()
         fun probe(src: RandomSource) = detect(src) != null
 
         private fun detect(src: RandomSource): Geometry? =
-            detectRows(src) ?: detectBySignature(src) ?: detectSequential(src) ?: detectByScoring(src)
+            detectRows(src) ?: detectBySignature(src) ?: detectInband(src) ?: detectSequential(src) ?: detectByScoring(src)
 
         
 
@@ -397,6 +405,55 @@ class Yaffs2Reader(private val src: RandomSource, private val checkCancelled: ()
         }
 
         
+
+
+        private fun detectInband(src: RandomSource): Geometry? {
+            var best: Geometry? = null
+            var bestScore = 0
+            for (stride in SEQUENTIAL_PAGES) {
+                if (src.size % stride != 0L || src.size / stride < 2) continue
+                val payload = stride - TAG_BYTES
+                val sample = minOf(src.size / stride, 256L).toInt()
+                val buf = ByteBuffer.allocate(stride)
+                val pages = Array(sample) { i ->
+                    buf.clear()
+                    src.read(i.toLong() * stride, buf)
+                    buf.array().copyOf()
+                }
+                for (big in booleanArrayOf(false, true)) {
+                    var valid = 0
+                    var invalid = 0
+                    var headers = 0
+                    val fileIds = HashSet<Long>()
+                    val dataIds = HashSet<Long>()
+                    for (page in pages) {
+                        if ((payload until stride).all { page[it] == 0xff.toByte() }) continue
+                        val obj = u32(page, payload + 4, big)
+                        val chunk = u32(page, payload + 8, big)
+                        val type = u32(page, 0, big)
+                        val isHeader = chunk == 0L || chunk and EXTRA_HEADER_INFO_FLAG != 0L
+                        if (!plausible(u32(page, payload, big), obj, chunk, u32(page, payload + 12, big), type, payload) ||
+                            (isHeader && (!validHeader(page, 0, big) ||
+                                (obj and 0x0fffffffL != 1L && !usableName(cstr(page, 10, 256)))))) {
+                            invalid++
+                            continue
+                        }
+                        valid++
+                        if (isHeader) {
+                            headers++
+                            if (type == 1L) fileIds.add(obj and 0x0fffffffL)
+                        } else dataIds.add(obj)
+                    }
+                    val score = valid - 3 * invalid
+                    if ((headers >= 2 || fileIds.any { it in dataIds }) && invalid * 4 <= valid && score > bestScore) {
+                        bestScore = score
+                        best = Geometry(payload, 0, if (big) ByteOrder.BIG_ENDIAN else ByteOrder.LITTLE_ENDIAN, inband = true)
+                    }
+                }
+            }
+            return best
+        }
+
         private fun findHeaderTags(buf: ByteArray, big: Boolean): IntArray {
             val out = ArrayList<Int>()
             var i = 8
