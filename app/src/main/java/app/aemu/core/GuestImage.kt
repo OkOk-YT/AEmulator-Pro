@@ -46,10 +46,13 @@ data class VmSettings(
     val hostBattery: Boolean = true,
     
     val camera: Boolean = false,
+    val rearCamera: HostCameraProfile = HostCameraProfile(),
+    val frontCamera: HostCameraProfile = HostCameraProfile(),
     
     val microphone: Boolean = false,
     
     val bluetooth: Boolean = false,
+    val bluetoothAllowedDevices: Set<String>? = null,
     
     val sfTombstone: Boolean = false,
     val motionSensors: Boolean = false,
@@ -153,9 +156,10 @@ data class VmSettings(
         .put("keepScreenOn", keepScreenOn).put("showLed", showLed).put("native32", native32).put("translate32", translate32).put("mtMode", mtMode).put("legacyEngine", legacyEngine)
         .put("vibration", vibration)
         .put("hostBattery", hostBattery)
-        .put("camera", camera)
+        .put("camera", camera).put("rearCamera", rearCamera.toJson()).put("frontCamera", frontCamera.toJson())
         .put("microphone", microphone)
         .put("bluetooth", bluetooth)
+        .apply { bluetoothAllowedDevices?.let { put("bluetoothAllowedDevices", JSONArray(it.sorted())) } }
         .put("sfTombstone", sfTombstone)
         .put("motionSensors", motionSensors).put("disableSensors", disableSensors).put("guestNavBar", guestNavBar).put("gyroLock", gyroLock).put("hostResolution", hostResolution).put("pixelScaling", pixelScaling)
         .put("skipSetupWizard", skipSetupWizard)
@@ -299,8 +303,16 @@ data class VmSettings(
                 vibration = o.optBoolean("vibration", d.vibration),
                 hostBattery = o.optBoolean("hostBattery", d.hostBattery),
                 camera = o.optBoolean("camera", d.camera),
+                rearCamera = HostCameraProfile.fromJson(o.optJSONObject("rearCamera")),
+                frontCamera = HostCameraProfile.fromJson(o.optJSONObject("frontCamera")),
                 microphone = o.optBoolean("microphone", d.microphone),
                 bluetooth = o.optBoolean("bluetooth", d.bluetooth),
+                bluetoothAllowedDevices = if (o.has("bluetoothAllowedDevices")) {
+                    val devices = o.optJSONArray("bluetoothAllowedDevices")
+                    (0 until (devices?.length() ?: 0)).mapNotNull { i ->
+                        BluetoothDeviceAccess.normalize(devices?.optString(i).orEmpty())
+                    }.toSet()
+                } else null,
                 sfTombstone = o.optBoolean("sfTombstone", d.sfTombstone),
                 motionSensors = o.optBoolean("motionSensors", false),
                 disableSensors = if (o.has("disableSensors")) o.optBoolean("disableSensors") else null,

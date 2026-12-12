@@ -33,8 +33,8 @@ import java.util.concurrent.atomic.AtomicInteger
 import app.aemu.core.BluetoothProtocol as P
 
 
-class BluetoothBridge(private val ctx: Context, paths: VmPaths, private val enabled: () -> Boolean, private val log: (String) -> Unit) {
-    private val backend = AndroidBtBackend(ctx, log)
+class BluetoothBridge(private val ctx: Context, paths: VmPaths, private val enabled: () -> Boolean, private val log: (String) -> Unit, allowedDevices: Set<String>? = null) {
+    private val backend = AndroidBtBackend(ctx, log, allowedDevices)
     private val lock = Any()
     private var session: BluetoothSession? = null
     private var client: LocalSocket? = null
@@ -120,7 +120,9 @@ class BluetoothBridge(private val ctx: Context, paths: VmPaths, private val enab
 }
 
 @SuppressLint("MissingPermission")   
-internal class AndroidBtBackend(private val ctx: Context, private val log: (String) -> Unit) : BtBackend {
+internal class AndroidBtBackend(private val ctx: Context, private val log: (String) -> Unit,
+                                allowedDevices: Set<String>? = null) : BtBackend {
+    private val access = BluetoothDeviceAccess(allowedDevices)
     private val adapter: BluetoothAdapter? = ctx.getSystemService(BluetoothManager::class.java)?.adapter
     private val pool: ExecutorService = Executors.newCachedThreadPool { r -> Thread(r, "bt-io").apply { isDaemon = true } }
     private val main = Handler(Looper.getMainLooper())
@@ -137,7 +139,7 @@ internal class AndroidBtBackend(private val ctx: Context, private val log: (Stri
     override fun adapterAddress() = guard("02:00:00:00:00:00") { adapter?.address ?: "02:00:00:00:00:00" }
 
     override fun bonded(): List<BtDevice> = guard(emptyList()) {
-        adapter?.bondedDevices.orEmpty().map { toDevice(it) }
+        adapter?.bondedDevices.orEmpty().filter { access.allows(it.address) }.map { toDevice(it) }
     }
 
     private fun toDevice(d: BluetoothDevice, kind: Int? = null): BtDevice {
@@ -150,6 +152,7 @@ internal class AndroidBtBackend(private val ctx: Context, private val log: (Stri
 
     
     override fun createBond(address: String): Int {
+        if (!access.allows(address)) return P.EPERM
         val a = adapter ?: return P.ENODEV
         return try {
             val device = a.getRemoteDevice(address)
@@ -179,7 +182,7 @@ internal class AndroidBtBackend(private val ctx: Context, private val log: (Stri
                                     intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java)
                                 else @Suppress("DEPRECATION") intent.getParcelableExtra<BluetoothDevice>(BluetoothDevice.EXTRA_DEVICE)
                                 val rssi = intent.getShortExtra(BluetoothDevice.EXTRA_RSSI, Short.MIN_VALUE).toInt()
-                                if (device != null) listener.onResult(toDevice(device, P.KIND_CLASSIC),
+                                if (device != null && access.allows(device.address)) listener.onResult(toDevice(device, P.KIND_CLASSIC),
                                     if (rssi == Short.MIN_VALUE.toInt()) -127 else rssi, ByteArray(0))
                             }
                             BluetoothAdapter.ACTION_DISCOVERY_FINISHED -> listener.onDone()
@@ -200,7 +203,7 @@ internal class AndroidBtBackend(private val ctx: Context, private val log: (Stri
                 else {
                     val cb = object : ScanCallback() {
                         override fun onScanResult(callbackType: Int, result: ScanResult) {
-                            listener.onResult(toDevice(result.device, P.KIND_LE), result.rssi, result.scanRecord?.bytes ?: ByteArray(0))
+                            if (access.allows(result.device.address)) listener.onResult(toDevice(result.device, P.KIND_LE), result.rssi, result.scanRecord?.bytes ?: ByteArray(0))
                         }
                         override fun onScanFailed(errorCode: Int) { log("bluetooth: LE scan failed ($errorCode)"); listener.onDone() }
                     }
@@ -229,6 +232,7 @@ internal class AndroidBtBackend(private val ctx: Context, private val log: (Stri
     
 
     override fun openSpp(address: String, uuid: UUID, secure: Boolean, listener: BtSppListener, done: (Int, BtSppLink?) -> Unit) {
+        if (!access.allows(address)) return done(P.EPERM, null)
         val a = adapter ?: return done(P.ENODEV, null)
         pool.execute {
             var socket: BluetoothSocket? = null
@@ -270,7 +274,8 @@ internal class AndroidBtBackend(private val ctx: Context, private val log: (Stri
                 while (!link.closed) {
                     val socket = server.accept()               
                     val address = socket.remoteDevice.address.uppercase()
-                    listener.onAccepted(address, AcceptedSpp(socket, pool))
+                    if (access.allows(address)) listener.onAccepted(address, AcceptedSpp(socket, pool))
+                    else runCatching { socket.close() }
                 }
             } catch (e: Exception) {
                 if (!link.closed) log("bluetooth: RFCOMM accept stopped: ${e.message}")
@@ -342,6 +347,7 @@ internal class AndroidBtBackend(private val ctx: Context, private val log: (Stri
     
 
     override fun openGatt(address: String, listener: BtGattListener): BtGattLink? {
+        if (!access.allows(address)) return null
         val a = adapter ?: return null
         return try {
             val link = GattLink(listener, main)

@@ -29,8 +29,13 @@ import java.util.concurrent.atomic.AtomicReference
 
 
 class HostCameraBridge(private val ctx: Context, paths: VmPaths, private val enabled: () -> Boolean,
-                       private val log: (String) -> Unit) {
-    private data class Lens(val id: String, val info: CameraProtocol.Info, val size: Size)
+                       private val log: (String) -> Unit,
+                       private val rear: HostCameraProfile = HostCameraProfile(),
+                       private val front: HostCameraProfile = HostCameraProfile()) {
+    private data class Lens(val spec: HostCameraSpec, val info: CameraProtocol.Info, val size: Size,
+                            val profile: HostCameraProfile, val fps: android.util.Range<Int>?) {
+        val intervalMs = (1000L / (fps?.upper ?: 15).coerceIn(1, 30)).coerceAtLeast(1)
+    }
     private data class Frame(val nv21: ByteArray, val timestamp: Long)
     private val manager: CameraManager? = ctx.getSystemService(CameraManager::class.java)
     @Volatile private var active = false
@@ -64,24 +69,36 @@ class HostCameraBridge(private val ctx: Context, paths: VmPaths, private val ena
     }
 
     private fun discover(): List<Lens> = runCatching {
-        val service = manager ?: return@runCatching emptyList()
-        val candidates = service.cameraIdList.mapNotNull { id ->
-            val c = service.getCameraCharacteristics(id)
-            val facing = when (c[CameraCharacteristics.LENS_FACING]) {
-                CameraCharacteristics.LENS_FACING_BACK -> 0
-                CameraCharacteristics.LENS_FACING_FRONT -> 1
-                else -> return@mapNotNull null
-            }
-            val sizes = c[CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP]?.getOutputSizes(ImageFormat.YUV_420_888)
-                ?: return@mapNotNull null
-            val size = sizes.filter { it.width in 2..1920 && it.height in 2..1080 && it.width % 2 == 0 && it.height % 2 == 0 }
-                .minByOrNull { kotlin.math.abs(it.width * it.height - CameraProtocol.WIDTH * CameraProtocol.HEIGHT) }
-                ?: return@mapNotNull null
-            Lens(id, CameraProtocol.Info(facing, c[CameraCharacteristics.SENSOR_ORIENTATION] ?: 0), size)
+        val specs = HostCameraSpec.discover(ctx)
+        listOf(rear, front).mapIndexedNotNull { facing, selected ->
+            val available = specs.filter { it.facing == facing }
+            val spec = available.firstOrNull { it.id == selected.id } ?: available.firstOrNull() ?: return@mapIndexedNotNull null
+            val profile = if (selected.id.isEmpty() || selected.id == spec.id) selected else HostCameraProfile()
+            val size = spec.sizes.firstOrNull { it.width == profile.width && it.height == profile.height }
+                ?: spec.sizes.minByOrNull { kotlin.math.abs(it.width * it.height - CameraProtocol.WIDTH * CameraProtocol.HEIGHT) }
+                ?: return@mapIndexedNotNull null
+            val fps = spec.ranges.firstOrNull { it.lower == profile.minFps && it.upper == profile.maxFps }
+            Lens(spec, CameraProtocol.Info(facing, spec.characteristics[CameraCharacteristics.SENSOR_ORIENTATION] ?: 0), size, profile, fps)
         }
-        
-        candidates.sortedBy { it.info.facing }.distinctBy { it.info.facing }.take(2)
     }.onFailure { log("camera: enumeration failed: ${it.message}") }.getOrDefault(emptyList())
+
+    private fun configure(request: CaptureRequest.Builder, lens: Lens) = with(request) {
+        val spec = lens.spec
+        lens.fps?.let { set(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, it) }
+        if (lens.profile.autofocus) {
+            spec.autofocus?.let { set(CaptureRequest.CONTROL_AF_MODE, it) }
+        } else set(CaptureRequest.CONTROL_AF_MODE, CaptureRequest.CONTROL_AF_MODE_OFF)
+        if (lens.profile.torch && spec.torch) set(CaptureRequest.FLASH_MODE, CaptureRequest.FLASH_MODE_TORCH)
+        val zoom = lens.profile.zoom.coerceIn(1f, spec.maxZoom)
+        val area = spec.characteristics[CameraCharacteristics.SENSOR_INFO_ACTIVE_ARRAY_SIZE]
+        if (zoom > 1f && area != null) {
+            val width = (area.width() / zoom).toInt().coerceAtLeast(1)
+            val height = (area.height() / zoom).toInt().coerceAtLeast(1)
+            val left = area.left + (area.width() - width) / 2
+            val top = area.top + (area.height() - height) / 2
+            set(CaptureRequest.SCALER_CROP_REGION, Rect(left, top, left + width, top + height))
+        }
+    }
 
     private fun serveClient(client: LocalSocket) {
         client.soTimeout = 5000
@@ -126,7 +143,7 @@ class HostCameraBridge(private val ctx: Context, paths: VmPaths, private val ena
                     output.write(CameraProtocol.header("FRM1", frame.nv21.size, frame.timestamp))
                     output.write(frame.nv21); output.flush(); timestamp = frame.timestamp
                 }
-                Thread.sleep(67)
+                Thread.sleep(lens.intervalMs)
             }
         } finally { sources.remove(command.camera, source); source.close() }
     }
@@ -155,7 +172,7 @@ class HostCameraBridge(private val ctx: Context, paths: VmPaths, private val ena
                 val image = runCatching { input.acquireLatestImage() }.getOrNull() ?: return@setOnImageAvailableListener
                 try {
                     val now = SystemClock.elapsedRealtime()
-                    if (closed.get() || !permitted() || now - lastConvertedAt < 60) return@setOnImageAvailableListener
+                    if (closed.get() || !permitted() || now - lastConvertedAt < lens.intervalMs) return@setOnImageAvailableListener
                     val crop = image.cropRect
                     val frame = Yuv420Converter.nv21(image.width, image.height,
                         image.planes.map { Yuv420Converter.Plane(it.buffer, it.rowStride, it.pixelStride) },
@@ -165,7 +182,7 @@ class HostCameraBridge(private val ctx: Context, paths: VmPaths, private val ena
                 finally { image.close() }
             }, handler)
             opening = true
-            try { service.openCamera(lens.id, object : CameraDevice.StateCallback() {
+            try { service.openCamera(lens.spec.id, object : CameraDevice.StateCallback() {
                 override fun onOpened(camera: CameraDevice) {
                     device = camera; opening = false
                     if (closed.get() || !permitted()) { close(); return }
@@ -177,7 +194,7 @@ class HostCameraBridge(private val ctx: Context, paths: VmPaths, private val ena
                                 runCatching {
                                     val request = camera.createCaptureRequest(CameraDevice.TEMPLATE_PREVIEW).apply {
                                         addTarget(images.surface)
-                                        set(CaptureRequest.CONTROL_AF_MODE, CaptureRequest.CONTROL_AF_MODE_OFF)
+                                        configure(this, lens)
                                     }.build()
                                     capture.setRepeatingRequest(request, null, handler)
                                 }.onFailure { log("camera: request failed: ${it.message}"); close() }
