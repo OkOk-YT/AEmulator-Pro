@@ -87,8 +87,15 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import app.aemu.AppPrefs
 import app.aemu.R
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.IOException
+import java.nio.file.FileVisitResult
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.SimpleFileVisitor
+import java.nio.file.attribute.BasicFileAttributes
 import java.text.DateFormat
 import java.util.Date
 
@@ -249,6 +256,26 @@ private fun readDir(dir: File): Listing {
 }
 
 
+private suspend fun folderFiles(dir: File): List<Uri> = withContext(Dispatchers.IO) {
+    val scan = this
+    val files = mutableListOf<File>()
+    // Do not follow symlinks into unrelated directories or cycles.
+    Files.walkFileTree(dir.canonicalFile.toPath(), object : SimpleFileVisitor<Path>() {
+        override fun preVisitDirectory(dir: Path, attrs: BasicFileAttributes): FileVisitResult {
+            scan.ensureActive()
+            return FileVisitResult.CONTINUE
+        }
+
+        override fun visitFile(file: Path, attrs: BasicFileAttributes): FileVisitResult {
+            scan.ensureActive()
+            if (attrs.isRegularFile) files.add(file.toFile())
+            return FileVisitResult.CONTINUE
+        }
+    })
+    files.sortedBy { it.path }.map { Uri.fromFile(it) }
+}
+
+
 private fun startDir(ctx: Context): File? {
     fun ok(f: File?) = f != null && f.isDirectory && f.canRead()
     AppPrefs.browserDir(ctx)?.let(::File)?.takeIf(::ok)?.let { return it }
@@ -298,6 +325,20 @@ internal fun FileBrowserDialog(
     var asc by remember { mutableStateOf(AppPrefs.browserSortAsc(ctx)) }
     var hidden by remember { mutableStateOf(AppPrefs.browserHidden(ctx)) }
     val selected = remember { mutableStateListOf<Entry>() }
+    var scanningFolder by remember { mutableStateOf<File?>(null) }
+    val picked by rememberUpdatedState(onPicked)
+    LaunchedEffect(scanningFolder) {
+        val folder = scanningFolder ?: return@LaunchedEffect
+        try {
+            val uris = folderFiles(folder)
+            if (uris.isEmpty()) toast(ctx, ctx.getString(R.string.fb_folder_empty)) else picked(uris)
+        } catch (_: IOException) {
+            toast(ctx, ctx.getString(R.string.fb_unreadable))
+        } catch (_: SecurityException) {
+            toast(ctx, ctx.getString(R.string.fb_unreadable))
+        }
+        scanningFolder = null
+    }
 
     fun toggle(e: Entry) {
         val i = selected.indexOfFirst { it.path == e.path }
@@ -314,10 +355,21 @@ internal fun FileBrowserDialog(
 
     
     Dialog(onDismissRequest = {
-        if (selected.isNotEmpty()) selected.clear() else current?.let { go(up(it)) } ?: onDismiss()
+        if (scanningFolder != null) scanningFolder = null
+        else if (selected.isNotEmpty()) selected.clear() else current?.let { go(up(it)) } ?: onDismiss()
     }, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         SystemBarAppearance()
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+            if (scanningFolder != null) {
+                Centered {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        CircularProgressIndicator()
+                        Text(stringResource(R.string.fb_scanning_folder))
+                        TextButton(onClick = { scanningFolder = null }) { Text(stringResource(R.string.cancel)) }
+                    }
+                }
+                return@Surface
+            }
             Column(Modifier.fillMaxSize().safeDrawingPadding()) {
                 val dir = current
                 Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -390,6 +442,12 @@ internal fun FileBrowserDialog(
                             onHold = { e -> if (multiple) toggle(e) })
                     }
 
+                    if (multiple && dir != null && selected.isEmpty()) {
+                        HorizontalDivider()
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.End) {
+                            Button(onClick = { scanningFolder = dir }) { Text(stringResource(R.string.fb_import_folder)) }
+                        }
+                    }
                     if (multiple && selected.isNotEmpty()) {
                         HorizontalDivider()
                         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {

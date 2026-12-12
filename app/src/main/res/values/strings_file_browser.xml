@@ -25,6 +25,9 @@
     <string name="fb_selected">%1$d selected</string>
     <string name="fb_clear">Clear</string>
     <string name="fb_import">Import</string>
+    <string name="fb_import_folder">Import this folder</string>
+    <string name="fb_scanning_folder">Scanning folder and subfolders…</string>
+    <string name="fb_folder_empty">This folder and its subfolders contain no files to import.</string>
 
     <string name="fb_empty">Nothing here</string>
     <string name="fb_unreadable">This folder cannot be read. Android keeps some folders (such as other apps\' data) closed to every app.</string>

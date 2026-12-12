@@ -49,6 +49,8 @@ data class VmTheme(
     val builtIn: Boolean = false,
     
     val fromSkinPack: Boolean = false,
+    val hideLed: Boolean = false,
+    val skinBrand: String? = null,
 ) {
     val isSkin get() = frameImage != null && skinScreen != null
 
@@ -61,7 +63,7 @@ data class VmTheme(
 
     fun toJson(): JSONObject = JSONObject().put("id", id).put("name", name).put("glyphs", glyphs.name)
         .put("barColor", barColor ?: JSONObject.NULL).put("iconColor", iconColor ?: JSONObject.NULL)
-        .put("pressColor", pressColor).put("pressGlow", pressGlow).put("halo", halo).put("roundedBar", roundedBar).put("hideBar", hideBar)
+        .put("pressColor", pressColor).put("pressGlow", pressGlow).put("halo", halo).put("roundedBar", roundedBar).put("hideBar", hideBar).put("hideLed", hideLed)
         .put("iconScale", iconScale.toDouble()).put("frameColor", frameColor)
         .put("frameImage", frameImage ?: JSONObject.NULL).put("screenCorner", screenCorner)
         .put("skinScreen", skinScreen?.toJson() ?: JSONObject.NULL).put("skinWidth", skinWidth).put("skinHeight", skinHeight)
@@ -80,6 +82,7 @@ data class VmTheme(
                 barColor = color("barColor"), iconColor = color("iconColor"),
                 pressColor = o.optLong("pressColor", 0x2EFFFFFF).toInt(),
                 pressGlow = o.optBoolean("pressGlow"), halo = o.optBoolean("halo"), roundedBar = o.optBoolean("roundedBar"), hideBar = o.optBoolean("hideBar"),
+                hideLed = o.optBoolean("hideLed"),
                 iconScale = o.optDouble("iconScale", 1.0).toFloat().coerceIn(0.7f, 1.5f),
                 frameColor = o.optLong("frameColor", 0xFF000000).toInt(),
                 frameImage = if (o.isNull("frameImage")) null else o.optString("frameImage").takeIf { safeFileName(it) },
@@ -139,7 +142,11 @@ object VmThemes {
     
     fun skins(ctx: Context): List<VmTheme> = skinCache ?: runCatching {
         val a = JSONArray(ctx.assets.open("$SKIN_ASSETS/skins.json").bufferedReader(Charsets.UTF_8).use { it.readText() })
-        List(a.length()) { VmTheme.fromJson(a.getJSONObject(it)).copy(builtIn = true, fromSkinPack = true) }
+        List(a.length()) { i ->
+            val entry = a.getJSONObject(i)
+            VmTheme.fromJson(entry).copy(builtIn = true, fromSkinPack = true,
+                skinBrand = entry.optString("skinBrand").trim().takeIf { it.isNotEmpty() })
+        }
     }.getOrDefault(emptyList()).also { if (it.isNotEmpty()) skinCache = it }
 
     fun all(ctx: Context) = BUILT_IN + skins(ctx) + custom(ctx)
@@ -175,7 +182,7 @@ object VmThemes {
     fun detach(ctx: Context, t: VmTheme, name: String = t.name): VmTheme {
         val picture = imageFile(ctx, t)?.let { f -> runCatching { importImage(ctx, f.readBytes()) }.getOrNull() }
         val lost = t.frameImage != null && picture == null
-        return t.copy(id = UUID.randomUUID().toString(), name = name, builtIn = false, fromSkinPack = false, frameImage = picture,
+        return t.copy(id = UUID.randomUUID().toString(), name = name, builtIn = false, fromSkinPack = false, skinBrand = null, frameImage = picture,
             skinScreen = if (lost) null else t.skinScreen, skinKeys = if (lost) emptyList() else t.skinKeys)
     }
 

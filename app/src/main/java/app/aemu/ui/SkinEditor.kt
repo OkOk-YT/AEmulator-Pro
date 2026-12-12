@@ -410,6 +410,7 @@ private fun StyleSheet(t: VmTheme, initial: VmTheme, onChange: (VmTheme) -> Unit
             Toggle(stringResource(R.string.th_hide_bar), stringResource(R.string.th_hide_bar_sub), t.hideBar) { onChange(t.copy(hideBar = it)) }
 
             ThemeLabel(R.string.th_frame_section)
+            Toggle(stringResource(R.string.th_hide_led), stringResource(R.string.th_hide_led_sub), t.hideLed) { onChange(t.copy(hideLed = it)) }
             Text(stringResource(R.string.th_corner, t.screenCorner), style = MaterialTheme.typography.bodyMedium)
             Slider(value = t.screenCorner.toFloat(), onValueChange = { onChange(t.copy(screenCorner = it.toInt())) }, valueRange = 0f..40f)
             if (!t.isSkin) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
