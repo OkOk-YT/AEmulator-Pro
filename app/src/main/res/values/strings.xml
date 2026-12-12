@@ -610,4 +610,15 @@
     <string name="fold_preview_hint">Preview folding on the emulator screen. The guest does not receive hinge events.</string>
     <string name="vs_pixel_scaling">1× pixel scaling</string>
     <string name="vs_pixel_scaling_sub">Display the VM at its configured pixel size (1:1 physical pixels) without stretching, shrinking only if the window is smaller. Ignored while a device skin is active.</string>
+    <string name="fp_preview_title">Fingerprint sensor preview</string>
+    <string name="fp_preview_hint">Simulates a virtual fingerprint in this menu only. It does not read your fingerprint or send biometric events to the guest.</string>
+    <string name="fp_preview_empty">No virtual fingerprint enrolled.</string>
+    <string name="fp_preview_enrolled">Virtual fingerprint enrolled.</string>
+    <string name="fp_preview_matched">Simulated fingerprint match.</string>
+    <string name="fp_preview_rejected">Simulated fingerprint rejected.</string>
+    <string name="fp_preview_cleared">Virtual fingerprint cleared.</string>
+    <string name="fp_preview_enroll">Enroll</string>
+    <string name="fp_preview_match">Match</string>
+    <string name="fp_preview_reject">Reject</string>
+    <string name="fp_preview_clear">Clear</string>
 </resources>
