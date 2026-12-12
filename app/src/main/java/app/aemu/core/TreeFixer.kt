@@ -718,6 +718,68 @@ class TreeFixer(
             if (f.renameTo(dst)) n++
         }
         if (n > 0) log("Qualcomm: vendor services set aside: $n")
+
+        val pixelWatch = img.model.contains("watch", true) || img.name.contains("pixel watch", true)
+        if (!pixelWatch) return
+        val keepQti = setOf("vendor.qti.hardware.display.allocator-service", "vendor.qti.hardware.display.composer-service", "vendor.qti.hardware.display.mapper-service")
+        val qtiService = Regex("^vendor\\.qti\\..*-service(\\..*)?$")
+        val parkedBins = HashSet<String>()
+        for (d in listOf("vendor/bin/hw", "system/vendor/bin/hw", "odm/bin/hw")) File(root, d).listFiles()?.forEach { f ->
+            if (!qtiService.matches(f.name) || f.name in keepQti || (!f.isFile && !isLink(f))) return@forEach
+            if (parkFile(f)) parkedBins += f.name
+        }
+        if (parkedBins.isEmpty()) return
+        val origDir = File(root, "system/.aemu-vintf-orig")
+        val hal = Regex("[ \\t]*<hal\\b[^>]*>.*?</hal>[ \\t]*\\r?\\n?", RegexOption.DOT_MATCHES_ALL)
+        val halName = Regex("<name>\\s*([^<\\s]+)\\s*</name>")
+        val seen = HashSet<String>()
+        val manifestFiles = listOf("vendor/etc/vintf/manifest.xml", "vendor/manifest.xml", "system/vendor/manifest.xml", "system/vendor/etc/vintf/manifest.xml", "odm/etc/vintf/manifest.xml").map { File(root, it) } +
+            listOf("vendor/etc/vintf/manifest", "system/vendor/etc/vintf/manifest", "odm/etc/vintf/manifest").flatMap { d -> File(root, d).listFiles()?.filter { it.name.endsWith(".xml") }.orEmpty() }
+        for (f in manifestFiles) {
+            if (!f.isFile || !seen.add(runCatching { f.canonicalPath }.getOrDefault(f.path))) continue
+            val text = runCatching { f.readText() }.getOrNull() ?: continue
+            if ("vendor.qti" !in text) continue
+            var removed = 0
+            val out = hal.replace(text) { m ->
+                val hn = halName.find(m.value)?.groupValues?.get(1)
+                if (hn != null && hn.startsWith("vendor.qti.hardware.") && !hn.contains(".display.")) { removed++; "" } else m.value
+            }
+            if (removed > 0) runCatching {
+                backupOnce(f, File(origDir, f.relativeTo(root).path.replace('/', '#')))
+                f.setWritable(true); f.writeText(out)
+            }
+        }
+        for (rcDir in listOf("vendor/etc/init", "system/vendor/etc/init", "system/etc/init", "odm/etc/init")) {
+            File(root, rcDir).listFiles()?.filter { it.isFile && it.name.endsWith(".rc") }?.forEach { rc ->
+                runCatching {
+                    val lines = rc.readText().lineSequence().toList()
+                    val out = ArrayList<String>(lines.size + 4)
+                    var changed = false
+                    var i = 0
+                    while (i < lines.size) {
+                        val line = lines[i]
+                        out += line
+                        val sp = Regex("^\\s*service\\s+\\S+\\s+(\\S+)").find(line)
+                        if (sp != null && parkedBins.any { sp.groupValues[1].endsWith("/$it") }) {
+                            var j = i + 1
+                            var hasDisabled = false
+                            while (j < lines.size && lines[j].isNotBlank() && (lines[j].startsWith(" ") || lines[j].startsWith("\t"))) {
+                                if (lines[j].trim() == "disabled") { hasDisabled = true; break }
+                                j++
+                            }
+                            if (!hasDisabled) { out += "    disabled"; changed = true }
+                        }
+                        i++
+                    }
+                    if (changed) {
+                        backupOnce(rc, File(origDir, rc.relativeTo(root).path.replace('/', '#')))
+                        rc.setWritable(true)
+                        rc.writeText(out.joinToString("\n") + "\n")
+                    }
+                }
+            }
+        }
+        log("Qualcomm: Pixel Watch services set aside: ${parkedBins.joinToString()}")
     }
 
     

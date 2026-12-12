@@ -875,6 +875,7 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
         }
         
         
+        if (img.api >= 29) overrides["persist.sys.usap_pool_enabled"] = "false"
         val jitOn = s.jit
         overrides["dalvik.vm.execution-mode"] = if (jitOn) "int:jit" else "int:fast"
         
@@ -1438,7 +1439,7 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
             
             
             
-            if (svc.name == "zygote" && !legacyFw && img.api in 2..8 && engine == Engine.KK && File(paths.root, "system/framework/aemu-stubs.jar").isFile) {
+            if (svc.name == "zygote" && !legacyFw && img.api in 2..8 && engine == Engine.KK && settings.bluetooth && File(paths.root, "system/framework/aemu-stubs.jar").isFile) {
                 synchronized(procs) { procs.remove("aemu-a2dp") }?.let { runCatching { it.destroyForcibly() } }
                 startStub(GuestService("aemu-a2dp", listOf(appProcess,
                     "-Djava.class.path=/system/framework/aemu-stubs.jar", "/system/bin",
@@ -1448,7 +1449,7 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
             if (svc.name == "zygote" && engine == Engine.N64 && plan.any { it.name == "apexd" })
                 waitFor("apexd", 15_000) { props.get("apexd.status") == "ready" }
             
-            if (svc.name == "zygote" && !legacyFw && img.api >= (if (engine == Engine.N64) 9 else 5) && engine != Engine.GB && File(paths.root, "system/framework/aemu-stubs.jar").isFile) {
+            if (svc.name == "zygote" && !legacyFw && img.api >= (if (engine == Engine.N64) 9 else 5) && engine != Engine.GB && (img.api > 8 || settings.bluetooth) && File(paths.root, "system/framework/aemu-stubs.jar").isFile) {
                 
                 
                 
@@ -2642,7 +2643,7 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
             val out = guestShell("settings put secure screensaver_enabled 0; settings put secure sleep_timeout 0; svc power stayon true", 60_000)
             log("tv: screensaver_enabled 0, sleep_timeout 0, svc power stayon true" + if (out.isNotBlank()) " (${out.trim().take(200)})" else "")
         }.onFailure { log("tv: could not switch the idle timers off: ${it.message}") }
-        if (engine == Engine.N64 && kernel.webViewSingleProcess)
+        if (engine == Engine.N64 && (kernel.webViewSingleProcess || img.api >= 29))
             runCatching { guestShell("cmd webviewupdate disable-multiprocess", 30_000) }
         TreeFixer(ctx, paths, img, ::log).noScreenSleep()
         disableBrokenComponents()
